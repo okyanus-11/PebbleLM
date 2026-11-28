@@ -8,6 +8,7 @@ from .bigram import BigramLanguageModel
 from .benchmark import benchmark_generation
 from .base_benchmark import benchmark_local_model
 from .instruction_data import prepare_instruction_data
+from .adapter_training import train_adapter, load_adapter_model
 from .chat import run_chat
 from .config import ModelConfig
 from .corpus import load_corpus
@@ -45,6 +46,20 @@ def main(argv=None):
     prep_instructions = sub.add_parser("prepare-instructions", help="Prepare deduplicated JSONL instruction data")
     prep_instructions.add_argument("--input", required=True)
     prep_instructions.add_argument("--output", default="data/instructions.jsonl")
+    train_lora = sub.add_parser("train-adapter", help="Train your own CPU LoRA adapter on local instruction data")
+    train_lora.add_argument("--data", default="data/instructions.jsonl")
+    train_lora.add_argument("--output", default="models/pebble-adapter")
+    train_lora.add_argument("--base-model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    train_lora.add_argument("--epochs", type=int, default=1)
+    train_lora.add_argument("--max-length", type=int, default=192)
+    train_lora.add_argument("--learning-rate", type=float, default=0.0001)
+    train_lora.add_argument("--threads", type=int, default=4)
+    chat_adapter = sub.add_parser("chat-adapter", help="Chat with your locally trained Pebble LoRA adapter")
+    chat_adapter.add_argument("--adapter", default="models/pebble-adapter")
+    chat_adapter.add_argument("--base-model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    chat_adapter.add_argument("--max-new-tokens", type=int, default=160)
+    chat_adapter.add_argument("--temperature", type=float, default=0.7)
+    chat_adapter.add_argument("--knowledge-db", default="data/pebble-knowledge.sqlite3")
     init = sub.add_parser("init")
     init.add_argument("--output", default="models/pebble-tiny.npz")
     train = sub.add_parser("train", help="Train the compact statistical bigram baseline")
@@ -158,6 +173,25 @@ def main(argv=None):
         print("Conversations prepared: {}".format(metrics["conversations"]))
         print("Skipped or duplicate: {}".format(metrics["skipped"]))
         print("Output: {}".format(metrics["output"]))
+    elif args.command == "train-adapter":
+        try:
+            metrics = train_adapter(args.data, args.output, args.base_model, args.epochs,
+                                    args.max_length, args.learning_rate, args.threads)
+        except (OSError, ValueError, RuntimeError) as exc:
+            parser.error(str(exc))
+        print("Pebble LoRA adapter saved: {}".format(args.output))
+        print("Training examples: {}".format(metrics["training_examples"]))
+        print("Trainable parameters: {:,} / {:,}".format(
+            metrics["trainable_parameters"], metrics["base_parameters"]))
+        print("Base model: {}".format(metrics["base_model"]))
+        print("The adapter is yours; the separately licensed base model is not.")
+    elif args.command == "chat-adapter":
+        try:
+            model = load_adapter_model(args.adapter, args.base_model)
+            run_pretrained_chat(model, args.max_new_tokens, args.temperature,
+                                knowledge_path=args.knowledge_db)
+        except (FileNotFoundError, RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
     elif args.command == "prepare-corpus":
         try:
             text, stats = load_corpus(args.input)
