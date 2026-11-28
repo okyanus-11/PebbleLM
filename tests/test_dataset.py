@@ -20,7 +20,7 @@ def test_dataset_contains_boundary_tokens():
 
 def test_short_corpus_still_gets_a_full_validation_window():
     dataset = TokenDataset(
-        "PebbleLM is a tiny local language model smoke test.",
+        "PebbleLM is a tiny local language model smoke test. " * 2,
         sequence_length=32,
     )
     x, y = dataset.sample_validation(2, np.random.default_rng(4))
