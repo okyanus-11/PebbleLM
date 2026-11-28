@@ -5,6 +5,7 @@ import numpy as np
 from .config import ModelConfig
 from .gradients import rms_norm_forward, gelu_tanh_forward
 from .model import TinyTransformer, _softmax
+from .storage import atomic_savez
 
 
 def _quantize_columns(weight):
@@ -35,7 +36,7 @@ def quantize_checkpoint(source, destination):
         original += weight.nbytes
         stored += q.nbytes + scale.nbytes
     Path(destination).parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(destination, **payload)
+    atomic_savez(destination, **payload)
     return {"float32_weight_bytes": original, "quantized_weight_bytes": stored,
             "storage_ratio": original / stored}
 

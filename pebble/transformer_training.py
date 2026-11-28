@@ -1,10 +1,12 @@
 """Memory-conscious full Transformer training using NumPy and Adam."""
+import json
 from pathlib import Path
 import numpy as np
 from .config import ModelConfig
 from .dataset import TokenDataset
 from .gradients import cross_entropy_with_grad
 from .model import TinyTransformer
+from .storage import atomic_savez
 
 
 def _state_like(params):
@@ -84,9 +86,15 @@ def _adam_state_from_checkpoint(destination, params):
 
 
 def _save_training_checkpoint(model, destination, first, second, total_steps):
-    model.save(destination)
-    with np.load(destination, allow_pickle=False) as data:
-        payload = {key: data[key].copy() for key in data.files}
+    payload = {
+        "token_embedding": model.token_embedding,
+        "position_embedding": model.position_embedding,
+        "lm_head": model.lm_head,
+        "config_json": np.asarray(json.dumps(model.config.__dict__)),
+    }
+    for i, block in enumerate(model.blocks):
+        for name, value in block.items():
+            payload[f"block_{i}_{name}"] = value
     for label, state in (("first", first), ("second", second)):
         for key in ("token_embedding", "position_embedding", "lm_head"):
             payload[f"full_adam_{label}_{key}"] = state[key]
@@ -94,7 +102,7 @@ def _save_training_checkpoint(model, destination, first, second, total_steps):
             for name, value in block.items():
                 payload[f"full_adam_{label}_block_{i}_{name}"] = value
     payload["full_adam_step"] = np.asarray(total_steps)
-    np.savez_compressed(destination, **payload)
+    atomic_savez(destination, **payload)
 
 
 def train_transformer(text, output_path, steps=100, batch_size=1,

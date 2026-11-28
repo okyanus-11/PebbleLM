@@ -2,6 +2,7 @@
 import json
 import numpy as np
 from .config import ModelConfig
+from .storage import atomic_savez
 from .gradients import rms_norm_forward, rms_norm_backward, softmax_backward, gelu_tanh_forward, gelu_tanh_backward
 
 
@@ -192,7 +193,7 @@ class TinyTransformer:
         for i, block in enumerate(self.blocks):
             for name, value in block.items():
                 payload[f"block_{i}_{name}"] = value
-        np.savez_compressed(path, **payload)
+        atomic_savez(path, **payload)
 
     @classmethod
     def load(cls, path):
