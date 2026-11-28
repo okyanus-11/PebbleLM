@@ -6,22 +6,23 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-MODEL_REPOSITORY = "bartowski/SmolLM2-360M-Instruct-GGUF"
-MODEL_FILENAME = "SmolLM2-360M-Instruct-Q4_K_S.gguf"
+MODEL_REPOSITORY = "bartowski/Qwen2.5-1.5B-Instruct-GGUF"
+MODEL_FILENAME = "Qwen2.5-1.5B-Instruct-Q4_K_S.gguf"
 MODEL_URL = f"https://huggingface.co/{MODEL_REPOSITORY}/resolve/main/{MODEL_FILENAME}"
+DEFAULT_MODEL_PATH = f"models/{MODEL_FILENAME}"
 
 
-def download_base_model(destination=f"models/{MODEL_FILENAME}", progress=True):
+def download_base_model(destination=DEFAULT_MODEL_PATH, progress=True):
     """Download the pretrained model once, installing it atomically."""
     target = Path(destination)
     target.parent.mkdir(parents=True, exist_ok=True)
-    if target.exists() and target.stat().st_size > 100_000_000:
+    if target.exists() and target.stat().st_size > 500_000_000:
         return target
     fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".part", dir=str(target.parent))
     os.close(fd)
     temporary = Path(temp_name)
     try:
-        request = urllib.request.Request(MODEL_URL, headers={"User-Agent": "PebbleLM/0.3"})
+        request = urllib.request.Request(MODEL_URL, headers={"User-Agent": "PebbleLM/0.4"})
         with urllib.request.urlopen(request, timeout=60) as response:
             total = int(response.headers.get("Content-Length", "0"))
             downloaded = 0
@@ -38,8 +39,8 @@ def download_base_model(destination=f"models/{MODEL_FILENAME}", progress=True):
                             downloaded * 100 // total), end="", flush=True)
         if progress:
             print()
-        if temporary.stat().st_size < 100_000_000:
-            raise RuntimeError("Downloaded model is unexpectedly small.")
+        if temporary.stat().st_size < 500_000_000:
+            raise RuntimeError("Downloaded Qwen2.5 model is unexpectedly small; the file may be incomplete.")
         temporary.replace(target)
     except Exception:
         temporary.unlink(missing_ok=True)

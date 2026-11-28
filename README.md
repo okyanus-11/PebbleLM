@@ -1,8 +1,8 @@
 # PebbleLM
 
-A CPU-first offline assistant project targeting **approximately 400 MB RAM**, with a pretrained compact chat model and a native NumPy language-model research stack.
+A CPU-first offline assistant project with a quantized 1.5-billion-parameter chat model and a native NumPy language-model research stack.
 
-> **Status: early bootstrap.** PebbleLM has an optional pretrained offline chat backend alongside its own NumPy model, tokenizer, training, evaluation, and quantization code. The pretrained backend is an external starting point, not weights trained by PebbleLM. The 400 MB target remains unverified.
+> **Status: early bootstrap.** PebbleLM has an optional pretrained offline chat backend alongside its own NumPy model, tokenizer, training, evaluation, and quantization code. The pretrained backend is an external starting point, not weights trained by PebbleLM. The active 1.5B model uses more than 400 MB; the original 400 MB target is no longer realistic for this larger model.
 
 ## Goals
 - Offline operation after setup; no API keys or cloud inference.
@@ -12,7 +12,7 @@ A CPU-first offline assistant project targeting **approximately 400 MB RAM**, wi
 - Minimal dependencies and readable implementation.
 
 ### About the 400 MB target
-400 MB is a target, not a guarantee. Python, NumPy, operating system overhead, context length, and model configuration all affect resident memory. Measure actual usage on the target machine.
+The previous ~400 MB RAM goal applied to a much smaller model. The new 1.5B model is about 940 MB on disk in Q4_K_S form, and runtime RAM will be higher. The laptop has 16 GB RAM, so this is a deliberate quality-over-footprint tradeoff. Measure actual process memory on the target machine.
 
 ## Quick start (Windows PowerShell)
 
@@ -25,7 +25,7 @@ python -m pebble info
 
 ## Get an offline chat model
 
-The native 107k-parameter byte-level model is an educational experiment and does not produce useful conversation. To bootstrap real language capability, PebbleLM can use Hugging FaceTB SmolLM2-360M-Instruct in quantized GGUF format. The selected Q4_K_S file is approximately 260 MB. Its weights are pretrained externally; PebbleLM does not claim to have trained them.
+The native 107k-parameter byte-level model is an educational experiment and does not produce useful conversation. To bootstrap real language capability, PebbleLM can use Qwen2.5-1.5B-Instruct in quantized GGUF format. The selected Q4_K_S file is approximately 940 MB: roughly four times as many parameters as the previous 360M model, compressed to about 4-bit weights. Its weights are pretrained externally; PebbleLM does not claim to have trained them.
 
 Install the optional CPU runtime and download the model (internet is needed only for this one-time setup):
 
@@ -40,7 +40,7 @@ Then chat locally, even without an internet connection:
 python -m pebble chat-base
 ```
 
-The backend explicitly disables GPU layers, memory-maps model weights, and defaults to a 512-token context. Model file size is not total process RAM; actual usage must be measured on the laptop. This is a compact assistant, not a frontier model, and it can make mistakes. The model is distributed under Apache-2.0; consult its model card for provenance and terms.
+The backend explicitly disables GPU layers, memory-maps model weights, uses the ChatML format, and defaults to a 512-token context. Model file size is not total process RAM; actual usage must be measured on the laptop. This is a compact assistant, not a frontier model, and it can make mistakes. The model weights are pretrained externally and are not trained by PebbleLM. Qwen2.5-1.5B-Instruct is distributed under Apache-2.0; consult the model card and quantization repository for provenance and terms.
 
 ## Corpus preparation
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Replaced the default 360M SmolLM2 bootstrap with Qwen2.5-1.5B-Instruct Q4_K_S (about 940 MB on disk).
+- Kept CPU-only mmap inference and explicit ChatML formatting.
+- Updated download validation and CLI defaults for the larger quantized model.
+- Documented the tradeoff: stronger 1.5B model, but the old ~400 MB memory target no longer applies.
+
+
 ## 0.3.1
 
 - Added local conversation save/load with JSON validation and atomic saves.

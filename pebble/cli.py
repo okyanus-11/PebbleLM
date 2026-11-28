@@ -17,7 +17,7 @@ from .neural import NeuralBigram, train_neural_bigram
 from .transformer_training import train_transformer_head, train_transformer
 from .tokenizer import ByteTokenizer
 from .training import train_file
-from .local_runtime import download_base_model, load_local_model, run_pretrained_chat
+from .local_runtime import DEFAULT_MODEL_PATH, download_base_model, load_local_model, run_pretrained_chat
 
 
 def main(argv=None):
@@ -25,9 +25,9 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("info")
     download_base = sub.add_parser("download-base", help="Download the pretrained offline chat model")
-    download_base.add_argument("--output", default="models/SmolLM2-360M-Instruct-Q4_K_S.gguf")
+    download_base.add_argument("--output", default=DEFAULT_MODEL_PATH)
     chat_base = sub.add_parser("chat-base", help="Chat with the pretrained model offline")
-    chat_base.add_argument("--model", default="models/SmolLM2-360M-Instruct-Q4_K_S.gguf")
+    chat_base.add_argument("--model", default=DEFAULT_MODEL_PATH)
     chat_base.add_argument("--context", type=int, default=512)
     chat_base.add_argument("--threads", type=int)
     chat_base.add_argument("--max-new-tokens", type=int, default=160)
@@ -116,7 +116,7 @@ def main(argv=None):
         except Exception as exc:
             parser.error(str(exc))
         print(f"Base model ready: {path} ({path.stat().st_size / 1_000_000:.1f} MB)")
-        print("These are externally pretrained SmolLM2 weights, not weights trained by PebbleLM.")
+        print("These are externally pretrained Qwen2.5-1.5B weights in Q4_K_S quantization, not weights trained by PebbleLM.")
     elif args.command == "chat-base":
         try:
             model = load_local_model(args.model, args.context, args.threads)
