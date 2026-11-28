@@ -176,7 +176,8 @@ def main(argv=None):
             config=ModelConfig(
                 d_model=args.d_model, n_heads=args.n_heads,
                 n_layers=args.n_layers, d_ff=args.d_ff,
-                max_seq_len=(args.max_seq_len if args.max_seq_len is not None else max(128, args.sequence_length)),\n                seed=args.seed,
+                max_seq_len=(args.max_seq_len if args.max_seq_len is not None else max(128, args.sequence_length)),
+                seed=args.seed,
             ),
         )
         print("Trained all Transformer parameters: embeddings, attention, MLP, and vocabulary head.")
