@@ -2,7 +2,7 @@
 
 A tiny, CPU-first, fully local language-model research project targeting **approximately 400 MB RAM**.
 
-> **Status: early development.** PebbleLM now includes a trainable byte-level bigram baseline for learning from local text. The small decoder-only Transformer is implemented for research, but its weights are still randomly initialized: Transformer gradient training is not implemented yet.
+> **Status: early development.** PebbleLM includes a trainable byte-level bigram baseline for learning from local text. The small decoder-only Transformer is implemented for research, but its weights are still randomly initialized: Transformer gradient training is not implemented yet.
 
 ## Goals
 - Offline operation after setup; no API keys or cloud inference.
@@ -25,14 +25,14 @@ python -m pebble info
 
 ## Train on your own text
 
-Put UTF-8 text in a local file, then run:
-
 ```powershell
 python -m pebble train --data examples/tiny_corpus.txt --output models/pebble-bigram.npz
 python -m pebble generate --model models/pebble-bigram.npz --prompt "Hello" --max-new-tokens 100
 ```
 
-The trainer builds a compact 259 × 259 byte-transition table. It is extremely small and learns local next-byte patterns, but it is a **bigram statistical baseline**, not a conversational Transformer. It will imitate patterns in its corpus rather than understand instructions. More varied, clean training text generally gives it more useful patterns.
+The trainer builds a compact 259 × 259 byte-transition table. It is an intentionally simple **bigram statistical baseline**: it only considers the previous byte, so it cannot understand instructions or maintain a topic. The bundled 232-byte smoke-test corpus is only for testing the pipeline and is far too small to produce useful prose. Use a larger, clean UTF-8 text corpus for experiments.
+
+Unseen transitions no longer receive probability merely because they are valid byte values. The sampler backs off to observed corpus-wide frequencies when it encounters an unseen context, avoiding the random binary-looking output caused by smoothing every possible byte.
 
 ## Transformer research model
 

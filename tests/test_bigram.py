@@ -7,9 +7,19 @@ from pebble.bigram import BigramLanguageModel
 def test_training_learns_observed_transitions():
     model = BigramLanguageModel()
     pairs = model.train_text("abab")
-    assert pairs == 5  # BOS->a, a->b, b->a, a->b, b->EOS
+    assert pairs == 5
     probs = model.probabilities(ord("a"))
-    assert probs[ord("b")] > probs[ord("a")]
+    assert probs[ord("b")] == 1.0
+    assert probs[ord("z")] == 0.0
+    assert np.isclose(probs.sum(), 1.0)
+
+
+def test_unseen_context_backs_off_to_corpus_distribution():
+    model = BigramLanguageModel()
+    model.train_text("abab")
+    probs = model.probabilities(ord("z"))
+    assert probs[ord("a")] > 0
+    assert probs[ord("z")] == 0
     assert np.isclose(probs.sum(), 1.0)
 
 
@@ -31,6 +41,6 @@ def test_checkpoint_round_trip(tmp_path):
     assert loaded.perplexity("small") > 0
 
 
-def test_rejects_bad_smoothing():
+def test_rejects_negative_smoothing():
     with pytest.raises(ValueError):
-        BigramLanguageModel(smoothing=0)
+        BigramLanguageModel(smoothing=-0.1)
