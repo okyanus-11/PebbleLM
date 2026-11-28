@@ -1,4 +1,0 @@
-PebbleLM is a small language model research project.
-A language model learns patterns from text.
-Small models need compact vocabularies and short contexts.
-This is only a smoke-test corpus, not enough data to train a useful model.
