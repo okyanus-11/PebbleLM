@@ -45,8 +45,21 @@ def generate(model: TinyTransformer, prompt_ids, max_new_tokens=40,
 
     rng = np.random.default_rng(seed)
     result = [int(token) for token in prompt_ids]
+    use_cache = callable(getattr(model, "forward_step", None))
+
+    def prefill(tokens):
+        state = None
+        scores = None
+        for position, value in enumerate(tokens):
+            scores, state = model.forward_step(value, position, state)
+        return scores, state
+
+    if use_cache:
+        logits, cache = prefill(result[-model.config.max_seq_len:])
     for _ in range(max_new_tokens):
-        logits = model.forward(result[-model.config.max_seq_len:])[-1].astype(np.float64)
+        if not use_cache:
+            logits = model.forward(result[-model.config.max_seq_len:])[-1]
+        logits = logits.astype(np.float64)
         # BOS and PAD are structural tokens, never generated as ordinary text.
         logits[BOS] = -np.inf
         logits[PAD] = -np.inf
@@ -103,4 +116,9 @@ def generate(model: TinyTransformer, prompt_ids, max_new_tokens=40,
         result.append(token)
         if token == EOS:
             break
+        if use_cache:
+            if cache["length"] >= model.config.max_seq_len:
+                logits, cache = prefill(result[-model.config.max_seq_len:])
+            else:
+                logits, cache = model.forward_step(token, cache["length"], cache)
     return result

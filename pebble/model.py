@@ -75,6 +75,54 @@ class TinyTransformer:
         features, final_inv = rms_norm_forward(x, self.config.norm_eps)
         return features @ self.lm_head, (ids, caches, x, features, final_inv)
 
+    def forward_step(self, token_id, position, cache=None):
+        """Process one token using preallocated per-layer key/value caches."""
+        token_id, position = int(token_id), int(position)
+        if token_id < 0 or token_id >= self.config.vocab_size:
+            raise ValueError("Token ID outside vocabulary")
+        if position < 0 or position >= self.config.max_seq_len:
+            raise ValueError("position exceeds model context limit")
+        heads, dim = self.config.n_heads, self.config.d_model
+        head_dim = dim // heads
+        if cache is None:
+            cache = {
+                "length": 0,
+                "layers": [
+                    {
+                        "k": np.empty((heads, self.config.max_seq_len, head_dim), dtype=np.float32),
+                        "v": np.empty((heads, self.config.max_seq_len, head_dim), dtype=np.float32),
+                    }
+                    for _ in self.blocks
+                ],
+            }
+        if position != cache["length"]:
+            raise ValueError("position must match the current KV cache length")
+
+        x = self.token_embedding[token_id:token_id + 1] + self.position_embedding[position:position + 1]
+        for index, block in enumerate(self.blocks):
+            residual1 = x
+            norm1 = _norm(x, self.config.norm_eps)
+            q = (norm1 @ block["wq"]).reshape(1, heads, head_dim).transpose(1, 0, 2)
+            k = (norm1 @ block["wk"]).reshape(1, heads, head_dim).transpose(1, 0, 2)
+            v = (norm1 @ block["wv"]).reshape(1, heads, head_dim).transpose(1, 0, 2)
+            layer_cache = cache["layers"][index]
+            layer_cache["k"][:, position:position + 1, :] = k
+            layer_cache["v"][:, position:position + 1, :] = v
+            keys = layer_cache["k"][:, :position + 1, :]
+            values = layer_cache["v"][:, :position + 1, :]
+            scores = (q @ keys.transpose(0, 2, 1)) / np.sqrt(head_dim)
+            context = _softmax(scores) @ values
+            context_flat = context.transpose(1, 0, 2).reshape(1, dim)
+            residual2 = residual1 + context_flat @ block["wo"]
+            norm2 = _norm(residual2, self.config.norm_eps)
+            hidden, _ = gelu_tanh_forward(norm2 @ block["w1"] + block["b1"])
+            x = residual2 + hidden @ block["w2"] + block["b2"]
+
+        features = _norm(x, self.config.norm_eps)
+        logits = features @ self.lm_head
+        cache["length"] = position + 1
+        return logits[0], cache
+
     def forward_features(self, token_ids):
         return self.forward_with_cache(token_ids)[1][3]
 
