@@ -85,3 +85,11 @@ Each derivative is checked against finite-difference numerical gradients. These 
 
 ## License
 MIT. See [LICENSE](LICENSE).
+
+
+### Transformer data pipeline
+
+`TokenDataset` converts UTF-8 text into byte-token streams, makes a deterministic
+contiguous training/validation split, and samples shifted causal windows as NumPy
+batches. It is designed to feed the upcoming NumPy Transformer training loop
+without loading a heavyweight ML framework.
