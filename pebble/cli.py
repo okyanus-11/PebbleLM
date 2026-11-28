@@ -9,6 +9,7 @@ from .benchmark import benchmark_generation
 from .chat import run_chat
 from .config import ModelConfig
 from .corpus import load_corpus
+from .evaluation import evaluate_model
 from .generation import generate
 from .model import TinyTransformer
 from .quantization import QuantizedTransformer, quantize_checkpoint
@@ -62,6 +63,10 @@ def main(argv=None):
     quant = sub.add_parser("quantize", help="Convert float32 Transformer weights to INT8")
     quant.add_argument("--model", required=True)
     quant.add_argument("--output", default="models/pebble-transformer-int8.npz")
+    evaluate = sub.add_parser("evaluate", help="Measure a Transformer checkpoint on a UTF-8 evaluation corpus")
+    evaluate.add_argument("--model", required=True)
+    evaluate.add_argument("--data", required=True)
+    evaluate.add_argument("--sequence-length", type=int)
     bench = sub.add_parser("benchmark", help="Measure local Transformer generation speed and process memory")
     bench.add_argument("--model", required=True)
     bench.add_argument("--prompt", default="Hello")
@@ -94,7 +99,7 @@ def main(argv=None):
             parser.error(str(exc))
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(text, encoding="utf-8", newline="\\n")
+        output.write_text(text, encoding="utf-8", newline="\n")
         print("Documents: {}".format(stats["documents"]))
         print("Duplicate files skipped: {}".format(stats["duplicate_files"]))
         print("Empty files skipped: {}".format(stats["empty_files"]))
@@ -164,6 +169,26 @@ def main(argv=None):
         print(f"Float32 weights: {metrics['float32_weight_bytes'] / 1024**2:.3f} MiB")
         print(f"INT8 weights + scales: {metrics['quantized_weight_bytes'] / 1024**2:.3f} MiB")
         print(f"Weight storage reduction: {metrics['storage_ratio']:.2f}x")
+    elif args.command == "evaluate":
+        try:
+            text, stats = load_corpus(args.data)
+            with np.load(args.model, allow_pickle=False) as data:
+                model_type = str(data["model_type"].item()) if "model_type" in data.files else "transformer"
+            if model_type == "quantized_transformer":
+                model = QuantizedTransformer.load(args.model)
+            elif model_type == "transformer":
+                model = TinyTransformer.load(args.model)
+            else:
+                parser.error("evaluate requires a Transformer checkpoint")
+            metrics = evaluate_model(model, text, args.sequence_length)
+        except (FileNotFoundError, ValueError, KeyError) as exc:
+            parser.error(str(exc))
+        print(f"Evaluation documents: {stats['documents']}")
+        print(f"Evaluation bytes: {len(text.encode('utf-8')):,}")
+        print(f"Predicted tokens: {metrics['tokens']:,}")
+        print(f"Cross-entropy loss: {metrics['loss']:.4f}")
+        print(f"Perplexity: {metrics['perplexity']:.4f}")
+        print(f"Bits per token: {metrics['bits_per_token']:.4f}")
     elif args.command == "benchmark":
         with np.load(args.model, allow_pickle=False) as data:
             model_type = str(data["model_type"].item()) if "model_type" in data.files else "transformer"
