@@ -1,5 +1,6 @@
 """Offline chat bootstrap using a compact pretrained GGUF model."""
 from __future__ import annotations
+import json
 import os
 import tempfile
 import urllib.request
@@ -69,19 +70,46 @@ def load_local_model(model_path, context_size=512, threads=None):
     )
 
 
+def save_chat(messages, destination="data/chat-history.json"):
+    """Save conversation turns (excluding the system prompt) as readable JSON."""
+    path = Path(destination).expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = [item for item in messages if item.get("role") in {"user", "assistant"}]
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+    return path
+
+
+def load_chat(destination, system_message):
+    """Load a saved conversation after validating its message structure."""
+    path = Path(destination).expanduser()
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, list) or len(payload) > 100:
+        raise ValueError("Chat file must contain a list of at most 100 messages.")
+    restored = [system_message]
+    for item in payload:
+        if (not isinstance(item, dict) or item.get("role") not in {"user", "assistant"}
+                or not isinstance(item.get("content"), str) or not item["content"].strip()):
+            raise ValueError("Invalid chat message in saved file.")
+        restored.append({"role": item["role"], "content": item["content"]})
+    return restored
+
+
 def run_pretrained_chat(model, max_new_tokens=160, temperature=0.7,
                         input_fn=input, output_fn=print):
     """Interactive multi-turn chat using the model's embedded chat template."""
     if max_new_tokens < 1:
         raise ValueError("max_new_tokens must be positive")
-    messages = [{
+    system_message = {
         "role": "system",
         "content": ("You are Pebble, a helpful, capable AI assistant. Answer the user directly using your existing knowledge. "
                     "Do not say you cannot help because you are offline, and do not ask for an internet link unless the user specifically requests current or external information. "
                     "You do not have web access in this chat. If you are unsure, say so plainly instead of making things up. "
                     "Keep casual replies natural and concise; explain more when the user asks for detail.")
-    }]
-    output_fn("PebbleLM offline chat. /reset clears history; /exit quits.")
+    }
+    messages = [system_message]
+    output_fn("PebbleLM offline chat. /help for commands; /exit quits.")
     while True:
         try:
             message = input_fn("You: ")
@@ -94,9 +122,31 @@ def run_pretrained_chat(model, max_new_tokens=160, temperature=0.7,
         if command in {"/exit", "/quit"}:
             output_fn("Session ended.")
             break
+        if command == "/help":
+            output_fn("Commands: /help, /reset, /save [file], /load <file>, /exit")
+            continue
         if command == "/reset":
-            messages = messages[:1]
+            messages = [system_message]
             output_fn("Conversation history cleared.")
+            continue
+        if command == "/save" or command.startswith("/save "):
+            destination = message.strip()[5:].strip() or "data/chat-history.json"
+            try:
+                path = save_chat(messages, destination)
+                output_fn(f"Conversation saved: {path}")
+            except OSError as exc:
+                output_fn(f"Could not save conversation: {exc}")
+            continue
+        if command.startswith("/load "):
+            destination = message.strip()[6:].strip()
+            if not destination:
+                output_fn("Usage: /load <file>")
+                continue
+            try:
+                messages = load_chat(destination, system_message)
+                output_fn(f"Conversation loaded: {len(messages) - 1} messages")
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                output_fn(f"Could not load conversation: {exc}")
             continue
         messages.append({"role": "user", "content": message})
         try:

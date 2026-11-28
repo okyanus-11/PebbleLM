@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Added local conversation save/load with JSON validation and atomic saves.
+- Added an in-chat help command and clearer chat controls.
+
+
 ## 0.3.0
 
 - Added an offline chat bootstrap using pretrained SmolLM2-360M-Instruct GGUF weights through an optional CPU-only llama.cpp runtime.

@@ -85,7 +85,7 @@ python -m pebble generate --model models/pebble-transformer-full.npz --prompt "H
 python -m pebble chat --model models/pebble-transformer-full.npz
 ```
 
-Use `/reset` to clear chat history and `/exit` to quit. The terminal interface is local; output quality depends entirely on the checkpoint's training.
+Use `/reset` to clear chat history, `/save [file]` to save a conversation (default `data/chat-history.json`), `/load <file>` to restore one, `/help` for commands, and `/exit` to quit. Saved conversations are local JSON files and can be reused as examples when curating future instruction-tuning data. The terminal interface is local; output quality depends entirely on the checkpoint's training.
 
 ## INT8 quantized inference
 
