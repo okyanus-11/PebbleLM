@@ -51,15 +51,50 @@ def _adam(params, grads, first, second, step, rate):
         p -= rate * (m / (1.0 - beta1 ** step)) / (np.sqrt(v / (1.0 - beta2 ** step)) + eps)
 
 
-def _evaluate(model, dataset, rng):
-    x, y = dataset.sample_validation(1, rng)
-    losses = []
-    for row, targets in zip(x, y):
-        logits = model.forward(row).astype(np.float64)
-        shifted = logits - logits.max(axis=1, keepdims=True)
-        log_z = np.log(np.exp(shifted).sum(axis=1))
-        losses.append(float(np.mean(log_z - shifted[np.arange(len(targets)), targets])))
-    return float(np.mean(losses))
+def _evaluate(model, dataset, batch_size=1, max_batches=32):
+    """Compute token-weighted validation loss over a deterministic held-out sample."""
+    total_loss = 0.0
+    total_tokens = 0
+    for inputs, targets in dataset.iter_validation(batch_size, max_batches):
+        for row, target in zip(inputs, targets):
+            logits = model.forward(row).astype(np.float64)
+            shifted = logits - logits.max(axis=1, keepdims=True)
+            log_z = np.log(np.exp(shifted).sum(axis=1))
+            losses = log_z - shifted[np.arange(len(target)), target]
+            total_loss += float(losses.sum())
+            total_tokens += len(target)
+    if not total_tokens:
+        raise ValueError("Validation split produced no evaluation tokens")
+    return total_loss / total_tokens
+
+
+def _adam_state_from_checkpoint(destination, params):
+    first, second = _state_like(params), _state_like(params)
+    with np.load(destination, allow_pickle=False) as data:
+        if "full_adam_step" not in data.files:
+            raise ValueError("Checkpoint lacks full Transformer optimizer state; omit --resume")
+        step_offset = int(data["full_adam_step"].item())
+        for label, state in (("first", first), ("second", second)):
+            for key in ("token_embedding", "position_embedding", "lm_head"):
+                state[key] = data[f"full_adam_{label}_{key}"].copy()
+            for i, block in enumerate(state["blocks"]):
+                for name in block:
+                    block[name] = data[f"full_adam_{label}_block_{i}_{name}"].copy()
+    return first, second, step_offset
+
+
+def _save_training_checkpoint(model, destination, first, second, total_steps):
+    model.save(destination)
+    with np.load(destination, allow_pickle=False) as data:
+        payload = {key: data[key].copy() for key in data.files}
+    for label, state in (("first", first), ("second", second)):
+        for key in ("token_embedding", "position_embedding", "lm_head"):
+            payload[f"full_adam_{label}_{key}"] = state[key]
+        for i, block in enumerate(state["blocks"]):
+            for name, value in block.items():
+                payload[f"full_adam_{label}_block_{i}_{name}"] = value
+    payload["full_adam_step"] = np.asarray(total_steps)
+    np.savez_compressed(destination, **payload)
 
 
 def train_transformer(text, output_path, steps=100, batch_size=1,
@@ -81,19 +116,10 @@ def train_transformer(text, output_path, steps=100, batch_size=1,
     dataset = TokenDataset(text, sequence_length=sequence_length)
     rng = np.random.default_rng(seed)
     params = model.parameters()
-    first, second = _state_like(params), _state_like(params)
-    step_offset = 0
     if resume:
-        with np.load(destination, allow_pickle=False) as data:
-            if "full_adam_step" not in data.files:
-                raise ValueError("Checkpoint lacks full Transformer optimizer state; omit --resume")
-            step_offset = int(data["full_adam_step"].item())
-            for label, state in (("first", first), ("second", second)):
-                for key in ("token_embedding", "position_embedding", "lm_head"):
-                    state[key] = data[f"full_adam_{label}_{key}"].copy()
-                for i, block in enumerate(state["blocks"]):
-                    for name in block:
-                        block[name] = data[f"full_adam_{label}_block_{i}_{name}"].copy()
+        first, second, step_offset = _adam_state_from_checkpoint(destination, params)
+    else:
+        first, second, step_offset = _state_like(params), _state_like(params), 0
     losses = []
     for local_step in range(1, steps + 1):
         inputs, targets = dataset.sample_train(batch_size, rng)
@@ -109,19 +135,9 @@ def train_transformer(text, output_path, steps=100, batch_size=1,
         _clip(grads, grad_clip)
         _adam(params, grads, first, second, step_offset + local_step, learning_rate)
         losses.append(batch_loss / batch_size)
-    validation_loss = _evaluate(model, dataset, rng)
+    validation_loss = _evaluate(model, dataset, batch_size=min(batch_size, 4))
     destination.parent.mkdir(parents=True, exist_ok=True)
-    model.save(destination)
-    with np.load(destination, allow_pickle=False) as data:
-        payload = {key: data[key].copy() for key in data.files}
-    for label, state in (("first", first), ("second", second)):
-        for key in ("token_embedding", "position_embedding", "lm_head"):
-            payload[f"full_adam_{label}_{key}"] = state[key]
-        for i, block in enumerate(state["blocks"]):
-            for name, value in block.items():
-                payload[f"full_adam_{label}_block_{i}_{name}"] = value
-    payload["full_adam_step"] = np.asarray(step_offset + steps)
-    np.savez_compressed(destination, **payload)
+    _save_training_checkpoint(model, destination, first, second, step_offset + steps)
     return model, {"steps": steps, "total_steps": step_offset + steps,
                    "training_loss": float(np.mean(losses)),
                    "validation_loss": validation_loss}
@@ -129,11 +145,10 @@ def train_transformer(text, output_path, steps=100, batch_size=1,
 
 def _evaluate_head(model, dataset, batch_size, rng):
     losses = []
-    batches = max(1, min(8, len(dataset.validation_tokens) // max(1, dataset.sequence_length)))
-    for _ in range(batches):
-        x, y = dataset.sample_validation(batch_size, rng)
-        logits = np.concatenate([model.forward(row) for row in x], axis=0)
+    for x, y in dataset.iter_validation(batch_size=min(batch_size, 4), max_batches=32):
+        features = np.concatenate([model.forward_features(row) for row in x], axis=0)
         targets = y.reshape(-1)
+        logits = features @ model.lm_head
         shifted = logits.astype(np.float64) - logits.max(axis=1, keepdims=True)
         log_z = np.log(np.exp(shifted).sum(axis=1))
         losses.append(float(np.mean(log_z - shifted[np.arange(len(targets)), targets])))
@@ -143,11 +158,7 @@ def _evaluate_head(model, dataset, batch_size, rng):
 def train_transformer_head(text, output_path, steps=100, batch_size=2,
                            sequence_length=32, learning_rate=0.001, seed=42,
                            resume=False):
-    """Train the vocabulary projection while keeping the Transformer backbone frozen.
-
-    This is an end-to-end data/loss/optimizer/checkpoint smoke-training stage,
-    not full Transformer backpropagation.
-    """
+    """Train the vocabulary projection while keeping the Transformer backbone frozen."""
     if steps <= 0 or batch_size <= 0 or learning_rate <= 0:
         raise ValueError("steps, batch_size, and learning_rate must be positive")
     destination = Path(output_path)

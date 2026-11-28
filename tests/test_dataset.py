@@ -40,6 +40,24 @@ def test_sampling_is_reproducible():
     np.testing.assert_array_equal(a[1], b[1])
 
 
+def test_validation_iterator_is_deterministic_and_shifted():
+    dataset = TokenDataset("validation windows are useful " * 30, sequence_length=8)
+    batches = list(dataset.iter_validation(batch_size=2, max_batches=3))
+    assert batches
+    assert len(batches) <= 3
+    for x, y in batches:
+        np.testing.assert_array_equal(x[:, 1:], y[:, :-1])
+
+
+def test_validation_iterator_respects_cap_and_rejects_invalid_limits():
+    dataset = TokenDataset("validation windows are useful " * 30, sequence_length=8)
+    assert len(list(dataset.iter_validation(batch_size=1, max_batches=2))) <= 2
+    with pytest.raises(ValueError):
+        list(dataset.iter_validation(batch_size=0))
+    with pytest.raises(ValueError):
+        list(dataset.iter_validation(max_batches=0))
+
+
 @pytest.mark.parametrize("kwargs", [
     {"sequence_length": 0},
     {"validation_fraction": 0},

@@ -5,7 +5,7 @@ from .tokenizer import ByteTokenizer, BOS, EOS
 
 
 class TokenDataset:
-    """A deterministic train/validation split with randomly sampled next-token windows."""
+    """A deterministic train/validation split with randomly sampled training windows."""
 
     def __init__(self, text, sequence_length=64, validation_fraction=0.1):
         if not isinstance(text, str) or not text.strip():
@@ -25,8 +25,6 @@ class TokenDataset:
                 f"of length {sequence_length}"
             )
 
-        # Always reserve at least one complete validation window. Tiny smoke-test
-        # corpora often cannot spare the default 10%, so expand validation as needed.
         validation_size = max(
             minimum_window, int(round(len(encoded) * validation_fraction))
         )
@@ -54,3 +52,29 @@ class TokenDataset:
         return self._sample(
             self.validation_tokens, batch_size, rng or np.random.default_rng()
         )
+
+    def iter_validation(self, batch_size=1, max_batches=32):
+        """Yield deterministic, non-overlapping validation windows.
+
+        A final window is included even when the validation length is not an
+        exact multiple of the sequence length. The cap bounds evaluation cost.
+        """
+        if batch_size <= 0 or max_batches <= 0:
+            raise ValueError("batch_size and max_batches must be positive")
+        last_start = len(self.validation_tokens) - self.sequence_length - 1
+        if last_start < 0:
+            raise ValueError("Validation split is too short for sequence_length")
+        starts = list(range(0, last_start + 1, self.sequence_length))
+        if starts[-1] != last_start:
+            starts.append(last_start)
+        starts = starts[:batch_size * max_batches]
+        for offset in range(0, len(starts), batch_size):
+            selected = starts[offset:offset + batch_size]
+            x = np.stack([
+                self.validation_tokens[i:i + self.sequence_length] for i in selected
+            ])
+            y = np.stack([
+                self.validation_tokens[i + 1:i + self.sequence_length + 1]
+                for i in selected
+            ])
+            yield x, y
