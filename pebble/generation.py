@@ -42,6 +42,8 @@ def generate(model: TinyTransformer, prompt_ids, max_new_tokens=40,
         raise ValueError("repetition_penalty must be positive")
     if not prompt_ids:
         raise ValueError("prompt_ids cannot be empty")
+    if max_new_tokens == 0:
+        return [int(token) for token in prompt_ids]
 
     rng = np.random.default_rng(seed)
     result = [int(token) for token in prompt_ids]

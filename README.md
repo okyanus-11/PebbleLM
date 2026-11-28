@@ -83,7 +83,7 @@ Weights use symmetric per-output-channel INT8 quantization with float32 activati
 python -m pebble benchmark --model models/pebble-transformer-full.npz --prompt "Hello" --tokens 64
 ```
 
-The benchmark reports generation speed and process memory, including Python and NumPy overhead. RSS and Windows private bytes are different measurements.
+The benchmark reports generation speed and process memory, including Python and NumPy overhead. Autoregressive generation reuses per-layer key/value caches so each new token does not recompute the entire prefix. RSS and Windows private bytes are different measurements.
 
 ## Baselines
 
@@ -101,7 +101,7 @@ The bigram models only condition on one previous byte and are not chat models.
 - RMSNorm, causal multi-head self-attention, GELU feed-forward blocks.
 - Manual reverse-mode differentiation, Adam, global gradient clipping, and resumable optimizer state.
 - Deterministic corpus loading, train/validation windows, and held-out evaluation.
-- UTF-8-constrained autoregressive sampling with top-k, top-p, and repetition penalty.
+- Incremental per-layer key/value caching for autoregressive generation, with context-window rollover.\n- UTF-8-constrained autoregressive sampling with top-k, top-p, and repetition penalty.
 - Symmetric per-output-channel INT8 weight-only checkpoint conversion.
 
 ## Honest limitations
