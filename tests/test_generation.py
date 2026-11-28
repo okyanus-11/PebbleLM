@@ -48,7 +48,12 @@ def test_utf8_constrained_generation_emits_valid_utf8():
         def forward(self, ids):
             logits = np.full((len(ids), self.config.vocab_size), -100.0)
             choices = [0xE2, 0x82, 0xAC, EOS]
-            logits[-1, choices[min(self.calls, len(choices) - 1)]] = 100.0
+            choice = choices[min(self.calls, len(choices) - 1)]
+            logits[-1, choice] = 100.0
+            if self.calls == 1:
+                # The model strongly prefers ASCII 'A', but it is not a
+                # legal continuation byte after the initial 0xE2.
+                logits[-1, 0x41] = 110.0
             self.calls += 1
             return logits
 
