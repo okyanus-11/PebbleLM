@@ -71,6 +71,27 @@ python -m pebble train-transformer-head --data examples/tiny_corpus.txt --output
 Continue the same head training with `--resume`. Use a substantially larger,
 clean text corpus for meaningful experiments; the bundled corpus is only a smoke test.
 
+## Build a corpus from a folder
+
+Training commands accept either one UTF-8 text file or a directory. Directory
+loading recursively includes `.txt`, `.md`, `.rst`, `.text`, and `.log`
+files in deterministic order. Empty and exact duplicate documents are skipped;
+invalid UTF-8 is reported rather than silently corrupted.
+
+Prepare and inspect a combined corpus:
+
+```powershell
+python -m pebble prepare-corpus --input data/raw --output data/combined.txt
+```
+
+Or pass the folder directly to a training command:
+
+```powershell
+python -m pebble train-transformer --data data/raw --output models/pebble-transformer-full.npz --steps 1000 --sequence-length 64 --batch-size 1
+```
+
+The loader is fully local and does not download or upload source material.
+
 ## Full Transformer training (experimental)
 
 The new `train-transformer` command performs reverse-mode differentiation through
@@ -142,6 +163,7 @@ corpus will behave like a capable assistant.
 - [x] Cross-entropy, RMSNorm, softmax, and GELU gradient primitives
 - [x] Full Transformer backpropagation and optimizer (experimental; local validation pending)
 - [x] Initial RAM/speed benchmark command (process RSS and tokens/second)
+- [x] Recursive local text-corpus ingestion and duplicate filtering
 - [ ] Quantized Transformer inference
 - [x] Basic multi-turn terminal chat interface\n- [ ] CI and expanded tests
 

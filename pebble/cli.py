@@ -8,6 +8,7 @@ from .bigram import BigramLanguageModel
 from .benchmark import benchmark_generation
 from .chat import run_chat
 from .config import ModelConfig
+from .corpus import load_corpus
 from .generation import generate
 from .model import TinyTransformer
 from .neural import NeuralBigram, train_neural_bigram
@@ -54,6 +55,9 @@ def main(argv=None):
     full.add_argument("--grad-clip", type=float, default=1.0)
     full.add_argument("--seed", type=int, default=42)
     full.add_argument("--resume", action="store_true")
+    prep = sub.add_parser("prepare-corpus", help="Combine a text file or folder into a clean UTF-8 corpus")
+    prep.add_argument("--input", required=True)
+    prep.add_argument("--output", default="data/combined-corpus.txt")
     bench = sub.add_parser("benchmark", help="Measure local Transformer generation speed and process memory")
     bench.add_argument("--model", required=True)
     bench.add_argument("--prompt", default="Hello")
@@ -79,7 +83,20 @@ def main(argv=None):
     gen.add_argument("--seed", type=int)
     args = parser.parse_args(argv)
 
-    if args.command == "info":
+    if args.command == "prepare-corpus":
+        try:
+            text, stats = load_corpus(args.input)
+        except (FileNotFoundError, ValueError) as exc:
+            parser.error(str(exc))
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(text, encoding="utf-8", newline="\\n")
+        print("Documents: {}".format(stats["documents"]))
+        print("Duplicate files skipped: {}".format(stats["duplicate_files"]))
+        print("Empty files skipped: {}".format(stats["empty_files"]))
+        print("Corpus size: {:,} characters / {:,} UTF-8 bytes".format(stats["characters"], stats["utf8_bytes"]))
+        print("Output: {}".format(output))
+    elif args.command == "info":
         model = TinyTransformer(ModelConfig())
         count = model.parameter_count()
         print(f"PebbleLM {__version__} | Python {sys.version.split()[0]} | {platform.system()}")
@@ -97,9 +114,9 @@ def main(argv=None):
         model, pairs = train_file(args.data, args.output, args.smoothing)
         print(f"Trained statistical bigram model on {pairs:,} byte transitions.")
         print(f"Checkpoint: {args.output}")
-        print(f"Corpus perplexity: {model.perplexity(Path(args.data).read_text(encoding='utf-8')):.2f}")
+        print(f"Corpus perplexity: {model.perplexity(load_corpus(args.data)[0]):.2f}")
     elif args.command == "train-neural":
-        text = Path(args.data).read_text(encoding="utf-8")
+        text, corpus_stats = load_corpus(args.data)
         _, metrics = train_neural_bigram(
             text, args.output, args.steps, args.batch_size,
             args.embedding_dim, args.learning_rate, args.seed, args.resume,
@@ -108,11 +125,12 @@ def main(argv=None):
         print(f"{action} neural bigram model for {metrics['steps']:,} additional Adam steps.")
         print(f"Total optimizer steps: {metrics['total_steps']:,}")
         print(f"Checkpoint: {args.output}")
+        print("Corpus: {} documents, {:,} characters".format(corpus_stats["documents"], corpus_stats["characters"]))
         print(f"Training loss: {metrics['train_loss']:.4f}")
         print(f"Validation loss: {metrics['validation_loss']:.4f}")
         print("Note: this neural baseline uses one previous token; it is not the Transformer yet.")
     elif args.command == "train-transformer-head":
-        text = Path(args.data).read_text(encoding="utf-8")
+        text, corpus_stats = load_corpus(args.data)
         _, metrics = train_transformer_head(
             text, args.output, args.steps, args.batch_size,
             args.sequence_length, args.learning_rate, args.seed, args.resume,
@@ -120,11 +138,12 @@ def main(argv=None):
         print("Trained Transformer vocabulary head; backbone remains frozen.")
         print(f"Steps: {metrics['steps']:,} (total: {metrics['total_steps']:,})")
         print(f"Checkpoint: {args.output}")
+        print("Corpus: {} documents, {:,} characters".format(corpus_stats["documents"], corpus_stats["characters"]))
         print(f"Training loss: {metrics['training_loss']:.4f}")
         print(f"Validation loss: {metrics['validation_loss']:.4f}")
         print("This is a staged training milestone, not full Transformer backpropagation.")
     elif args.command == "train-transformer":
-        text = Path(args.data).read_text(encoding="utf-8")
+        text, corpus_stats = load_corpus(args.data)
         _, metrics = train_transformer(text, args.output, args.steps, args.batch_size,
             args.sequence_length, args.learning_rate, args.seed, args.resume, args.grad_clip)
         print("Trained all Transformer parameters: embeddings, attention, MLP, and vocabulary head.")
