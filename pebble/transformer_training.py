@@ -157,7 +157,7 @@ def train_transformer(text, output_path, steps=100, batch_size=1,
         _save_training_checkpoint(
             model, destination, first, second, step_offset + completed_steps
         )
-        print("\\nTraining interrupted. Resumable checkpoint saved at {}.".format(destination))
+        print("\nTraining interrupted. Resumable checkpoint saved at {}.".format(destination))
         raise
     validation_loss = _evaluate(model, dataset, batch_size=min(batch_size, 4))
     _save_training_checkpoint(model, destination, first, second, step_offset + steps)

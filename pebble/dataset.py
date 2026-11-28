@@ -1,7 +1,7 @@
 """Contiguous byte-token windows for CPU-friendly causal language-model training."""
 import numpy as np
 
-from .tokenizer import ByteTokenizer, BOS, EOS
+from .tokenizer import BOS, EOS
 
 
 class TokenDataset:
@@ -15,9 +15,11 @@ class TokenDataset:
         if not 0.0 < validation_fraction < 1.0:
             raise ValueError("validation_fraction must be between 0 and 1")
 
-        encoded = np.asarray(
-            [BOS, *ByteTokenizer().encode(text), EOS], dtype=np.int64
-        )
+        raw_bytes = np.frombuffer(text.encode("utf-8"), dtype=np.uint8)
+        encoded = np.empty(raw_bytes.size + 2, dtype=np.int32)
+        encoded[0] = BOS
+        encoded[1:-1] = raw_bytes
+        encoded[-1] = EOS
         minimum_window = sequence_length + 1
         if len(encoded) < 2 * minimum_window:
             raise ValueError(
