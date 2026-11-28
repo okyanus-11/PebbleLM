@@ -1,8 +1,8 @@
-# PebbleLM
+# PebbleLM 1.0.0
 
-A CPU-first offline assistant project with a quantized 1.5-billion-parameter chat model and a native NumPy language-model research stack.
+A CPU-first offline assistant named **Pebble**, powered by the **Pebble 1.0** local chat model, alongside a native NumPy language-model research and training stack.
 
-> **Status: early bootstrap.** PebbleLM has an optional pretrained offline chat backend alongside its own NumPy model, tokenizer, training, evaluation, and quantization code. The pretrained backend is an external starting point, not weights trained by PebbleLM. The active 1.5B model uses more than 400 MB; the original 400 MB target is no longer realistic for this larger model.
+> **Status: v1.0.0.** The offline assistant, local memory, document retrieval, benchmarking, and model-training tools are implemented. Pebble 1.0 is a convenient project name for the bundled model configuration; its pretrained weights are third-party assets, not weights trained from scratch by PebbleLM. See THIRD_PARTY_NOTICES.md for required model provenance and license information. The active 1.5B model uses more than 400 MB; the original 400 MB target is no longer realistic.
 
 ## Goals
 - Offline operation after setup; no API keys or cloud inference.
@@ -25,7 +25,7 @@ python -m pebble info
 
 ## Get an offline chat model
 
-The native 107k-parameter byte-level model is an educational experiment and does not produce useful conversation. To bootstrap real language capability, PebbleLM can use Qwen2.5-1.5B-Instruct in quantized GGUF format. The selected Q4_K_S file is approximately 940 MB: roughly four times as many parameters as the previous 360M model, compressed to about 4-bit weights. Its weights are pretrained externally; PebbleLM does not claim to have trained them.
+The native 107k-parameter byte-level model is an educational experiment and does not produce useful conversation. For general chat, PebbleLM downloads **Pebble 1.0**, a 1.5-billion-parameter instruction model in quantized GGUF format. The Q4_K_S file is approximately 940 MB. Its weights are pretrained externally; PebbleLM does not claim to have trained them. Required upstream attribution is preserved in THIRD_PARTY_NOTICES.md.
 
 Install the optional CPU runtime and download the model (internet is needed only for this one-time setup):
 
@@ -40,7 +40,7 @@ Then chat locally, even without an internet connection:
 python -m pebble chat-base
 ```
 
-The backend explicitly disables GPU layers, memory-maps model weights, uses the ChatML format, and defaults to a 512-token context. Model file size is not total process RAM; actual usage must be measured on the laptop. This is a compact assistant, not a frontier model, and it can make mistakes. The model weights are pretrained externally and are not trained by PebbleLM. Qwen2.5-1.5B-Instruct is distributed under Apache-2.0; consult the model card and quantization repository for provenance and terms.
+The backend explicitly disables GPU layers, memory-maps model weights, uses the ChatML format, and defaults to a 512-token context. The downloaded file is stored locally as models/pebble1.0.gguf. Model file size is not total process RAM; actual usage must be measured on the laptop. This is a compact assistant, not a frontier model, and it can make mistakes. The weights are pretrained externally and remain subject to their original license; see THIRD_PARTY_NOTICES.md.
 
 
 ## Pebble's private memory and knowledge
@@ -64,7 +64,7 @@ Relevant local matches are retrieved into the prompt. This is retrieval, not tra
 5. Train a personal LoRA adapter: python -m pebble train-adapter --data data/instructions.jsonl --output models/pebble-adapter --epochs 1
 6. Chat using that adapter: python -m pebble chat-adapter --adapter models/pebble-adapter
 
-The 1.5B Hugging Face base checkpoint is downloaded for training and cached locally. Adapter chat uses that cached checkpoint in float32 on CPU, so it needs substantially more RAM than the 940 MB GGUF chat mode and may be slow. The adapter is the part trained by this project; the Qwen base weights remain third-party weights under their own license.
+The matching 1.5B training checkpoint is downloaded and cached separately. Adapter chat uses that checkpoint in float32 on CPU, so it needs substantially more RAM than the 940 MB Pebble 1.0 GGUF chat mode and may be slow. The adapter is the part trained by this project; the base weights remain third-party weights under their own license.
 
 ## Measure the actual GGUF runtime
 
@@ -74,7 +74,7 @@ This reports generation speed and process memory where the operating system expo
 
 ## Project ownership and provenance
 
-PebbleLM's original application code, private memory system, instruction pipeline, and any LoRA adapters trained from the owner's data are maintained as Okyanus's project. The currently selected Qwen2.5-1.5B base model was pretrained by its original authors. Its identity, license, and required notices must remain intact; changing the repository owner or copyright line does not make those pretrained weights original work.
+PebbleLM's original application code, private memory system, instruction pipeline, and any LoRA adapters trained from the owner's data are maintained as Okyanus-11's project. Pebble 1.0 is the product name used by this repository for its default chat configuration, not a claim that its underlying pretrained weights were created from scratch here. The upstream model identity, license, and required notices are retained in THIRD_PARTY_NOTICES.md.
 
 ## Corpus preparation
 

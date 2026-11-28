@@ -8,9 +8,11 @@ from pathlib import Path
 from .knowledge import KnowledgeStore
 
 MODEL_REPOSITORY = "bartowski/Qwen2.5-1.5B-Instruct-GGUF"
-MODEL_FILENAME = "Qwen2.5-1.5B-Instruct-Q4_K_S.gguf"
-MODEL_URL = f"https://huggingface.co/{MODEL_REPOSITORY}/resolve/main/{MODEL_FILENAME}"
+UPSTREAM_MODEL_FILENAME = "Qwen2.5-1.5B-Instruct-Q4_K_S.gguf"
+MODEL_FILENAME = "pebble1.0.gguf"
+MODEL_URL = f"https://huggingface.co/{MODEL_REPOSITORY}/resolve/main/{UPSTREAM_MODEL_FILENAME}"
 DEFAULT_MODEL_PATH = f"models/{MODEL_FILENAME}"
+LEGACY_MODEL_PATH = Path("models") / UPSTREAM_MODEL_FILENAME
 
 
 def download_base_model(destination=DEFAULT_MODEL_PATH, progress=True):
@@ -19,11 +21,16 @@ def download_base_model(destination=DEFAULT_MODEL_PATH, progress=True):
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists() and target.stat().st_size > 500_000_000:
         return target
+    # Keep existing installations working while adopting the Pebble 1.0 filename.
+    if target == Path(DEFAULT_MODEL_PATH) and LEGACY_MODEL_PATH.is_file():
+        if LEGACY_MODEL_PATH.stat().st_size > 500_000_000:
+            LEGACY_MODEL_PATH.replace(target)
+            return target
     fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".part", dir=str(target.parent))
     os.close(fd)
     temporary = Path(temp_name)
     try:
-        request = urllib.request.Request(MODEL_URL, headers={"User-Agent": "PebbleLM/0.4"})
+        request = urllib.request.Request(MODEL_URL, headers={"User-Agent": "PebbleLM/1.0"})
         with urllib.request.urlopen(request, timeout=60) as response:
             total = int(response.headers.get("Content-Length", "0"))
             downloaded = 0
@@ -41,7 +48,7 @@ def download_base_model(destination=DEFAULT_MODEL_PATH, progress=True):
         if progress:
             print()
         if temporary.stat().st_size < 500_000_000:
-            raise RuntimeError("Downloaded Qwen2.5 model is unexpectedly small; the file may be incomplete.")
+            raise RuntimeError("Downloaded Pebble 1.0 model file is unexpectedly small; the download may be incomplete.")
         temporary.replace(target)
     except Exception:
         temporary.unlink(missing_ok=True)

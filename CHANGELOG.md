@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+- Established Pebble 1.0 as the default local chat model name and models/pebble1.0.gguf as its default local filename.
+- Added automatic migration of the previously downloaded default model file to the new Pebble 1.0 filename.
+- Updated README and CLI wording for the v1.0.0 release while preserving required third-party model provenance in THIRD_PARTY_NOTICES.md.
+- Added a local identity-check command for verifying Pebble's response to a model-identity prompt.
+
+
 ## 0.5.0
 
 - Added persistent private SQLite memory and local document retrieval to offline chat.
@@ -11,7 +19,7 @@
 
 ## 0.4.0
 
-- Replaced the default 360M SmolLM2 bootstrap with Qwen2.5-1.5B-Instruct Q4_K_S (about 940 MB on disk).
+- Replaced the default 360M chat bootstrap with a quantized 1.5B instruction model (about 940 MB on disk), now branded Pebble 1.0 in the application.
 - Kept CPU-only mmap inference and explicit ChatML formatting.
 - Updated download validation and CLI defaults for the larger quantized model.
 - Documented the tradeoff: stronger 1.5B model, but the old ~400 MB memory target no longer applies.

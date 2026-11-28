@@ -28,9 +28,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="pebble", description="Tiny local language model tools")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("info")
-    download_base = sub.add_parser("download-base", help="Download the pretrained offline chat model")
+    download_base = sub.add_parser("download-base", help="Download Pebble 1.0 for offline chat")
     download_base.add_argument("--output", default=DEFAULT_MODEL_PATH)
-    chat_base = sub.add_parser("chat-base", help="Chat with the pretrained model offline")
+    chat_base = sub.add_parser("chat-base", help="Chat with Pebble 1.0 offline")
     chat_base.add_argument("--model", default=DEFAULT_MODEL_PATH)
     chat_base.add_argument("--context", type=int, default=512)
     chat_base.add_argument("--threads", type=int)
@@ -41,7 +41,7 @@ def main(argv=None):
     identity_check.add_argument("--model", default=DEFAULT_MODEL_PATH)
     identity_check.add_argument("--context", type=int, default=512)
     identity_check.add_argument("--threads", type=int)
-    base_bench = sub.add_parser("benchmark-base", help="Benchmark offline GGUF speed and process memory")
+    base_bench = sub.add_parser("benchmark-base", help="Benchmark Pebble 1.0 speed and process memory")
     base_bench.add_argument("--model", default=DEFAULT_MODEL_PATH)
     base_bench.add_argument("--prompt", default="Explain what a CPU does.")
     base_bench.add_argument("--tokens", type=int, default=64)
@@ -148,8 +148,8 @@ def main(argv=None):
             path = download_base_model(args.output)
         except Exception as exc:
             parser.error(str(exc))
-        print(f"Base model ready: {path} ({path.stat().st_size / 1_000_000:.1f} MB)")
-        print("These are externally pretrained Qwen2.5-1.5B weights in Q4_K_S quantization, not weights trained by PebbleLM.")
+        print(f"Pebble 1.0 ready: {path} ({path.stat().st_size / 1_000_000:.1f} MB)")
+        print("The bundled weights are externally pretrained; see THIRD_PARTY_NOTICES.md for provenance and license details.")
     elif args.command == "chat-base":
         try:
             model = load_local_model(args.model, args.context, args.threads)
