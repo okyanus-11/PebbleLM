@@ -18,6 +18,20 @@ def test_dataset_contains_boundary_tokens():
     assert dataset.validation_tokens[-1] == EOS
 
 
+def test_short_corpus_still_gets_a_full_validation_window():
+    dataset = TokenDataset(
+        "PebbleLM is a tiny local language model smoke test.",
+        sequence_length=32,
+    )
+    x, y = dataset.sample_validation(2, np.random.default_rng(4))
+    assert x.shape == y.shape == (2, 32)
+
+
+def test_corpus_too_short_for_two_windows_is_rejected():
+    with pytest.raises(ValueError, match="separate training and validation"):
+        TokenDataset("tiny", sequence_length=8)
+
+
 def test_sampling_is_reproducible():
     dataset = TokenDataset("repeat this corpus " * 20, sequence_length=6)
     a = dataset.sample_train(3, np.random.default_rng(9))

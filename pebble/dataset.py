@@ -18,16 +18,23 @@ class TokenDataset:
         encoded = np.asarray(
             [BOS, *ByteTokenizer().encode(text), EOS], dtype=np.int64
         )
-        split = int(len(encoded) * (1.0 - validation_fraction))
-        split = min(max(split, sequence_length + 1), len(encoded) - 2)
+        minimum_window = sequence_length + 1
+        if len(encoded) < 2 * minimum_window:
+            raise ValueError(
+                "Corpus is too short to provide separate training and validation windows "
+                f"of length {sequence_length}"
+            )
+
+        # Always reserve at least one complete validation window. Tiny smoke-test
+        # corpora often cannot spare the default 10%, so expand validation as needed.
+        validation_size = max(
+            minimum_window, int(round(len(encoded) * validation_fraction))
+        )
+        validation_size = min(validation_size, len(encoded) - minimum_window + 1)
+        split = len(encoded) - validation_size + 1
         self.train_tokens = encoded[:split]
         self.validation_tokens = encoded[split - 1:]
         self.sequence_length = int(sequence_length)
-
-        if len(self.train_tokens) < sequence_length + 1:
-            raise ValueError("Corpus is too short for the requested sequence_length")
-        if len(self.validation_tokens) < 2:
-            raise ValueError("Corpus is too short for a validation window")
 
     def _sample(self, tokens, batch_size, rng):
         if batch_size <= 0:
