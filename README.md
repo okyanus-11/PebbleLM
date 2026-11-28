@@ -54,6 +54,23 @@ python -m pebble init --output models/pebble-transformer-untrained.npz
 
 This creates random weights for testing inference. It is not a trained chatbot.
 
+## Staged Transformer training
+
+A first runnable training path now connects byte-window batches, Transformer hidden
+states, cross-entropy, Adam, validation loss, and checkpoint resume. This milestone
+updates only the vocabulary projection (`lm_head`); the attention/MLP backbone is
+frozen. It is useful for exercising the complete training pipeline, but it is **not
+full Transformer fine-tuning**.
+
+Run it with:
+
+```powershell
+python -m pebble train-transformer-head --data examples/tiny_corpus.txt --output models/pebble-transformer.npz --steps 100
+```
+
+Continue the same head training with `--resume`. Use a substantially larger,
+clean text corpus for meaningful experiments; the bundled corpus is only a smoke test.
+
 ## Transformer training foundations
 
 PebbleLM now includes independently tested NumPy derivatives for:

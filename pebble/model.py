@@ -36,13 +36,14 @@ class TinyTransformer:
         for block in self.blocks: arrays.extend(block.values())
         return sum(a.size for a in arrays)
 
-    def forward(self, token_ids):
+    def forward_features(self, token_ids):
+        """Return final normalized hidden states before the vocabulary projection."""
         ids = np.asarray(token_ids, dtype=np.int64)
         if ids.ndim != 1 or not ids.size:
             raise ValueError("token_ids must be a non-empty 1D sequence")
         ids = ids[-self.config.max_seq_len:]
         if np.any(ids < 0) or np.any(ids >= self.config.vocab_size):
-            raise ValueError("token ID outside vocabulary")
+            raise ValueError("Token ID outside vocabulary")
         length, heads = ids.size, self.config.n_heads
         head_dim = self.config.d_model // heads
         x = self.token_embedding[ids] + self.position_embedding[:length]
@@ -61,7 +62,10 @@ class TinyTransformer:
             h = _norm(x, self.config.norm_eps) @ b["w1"] + b["b1"]
             h = 0.5 * h * (1.0 + np.tanh(np.sqrt(2.0 / np.pi) * (h + 0.044715 * h**3)))
             x = residual + h @ b["w2"] + b["b2"]
-        return _norm(x, self.config.norm_eps) @ self.lm_head
+        return _norm(x, self.config.norm_eps)
+
+    def forward(self, token_ids):
+        return self.forward_features(token_ids) @ self.lm_head
 
     def save(self, path):
         payload = {"token_embedding": self.token_embedding, "position_embedding": self.position_embedding,

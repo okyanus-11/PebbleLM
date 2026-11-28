@@ -9,6 +9,7 @@ from .config import ModelConfig
 from .generation import generate
 from .model import TinyTransformer
 from .neural import NeuralBigram, train_neural_bigram
+from .transformer_training import train_transformer_head
 from .tokenizer import ByteTokenizer
 from .training import train_file
 
@@ -32,6 +33,15 @@ def main(argv=None):
     neural.add_argument("--learning-rate", type=float, default=0.01)
     neural.add_argument("--seed", type=int, default=42)
     neural.add_argument("--resume", action="store_true", help="Continue from an existing neural checkpoint and Adam state")
+    th = sub.add_parser("train-transformer-head", help="Train the Transformer vocabulary head (backbone frozen)")
+    th.add_argument("--data", required=True)
+    th.add_argument("--output", default="models/pebble-transformer.npz")
+    th.add_argument("--steps", type=int, default=100)
+    th.add_argument("--batch-size", type=int, default=2)
+    th.add_argument("--sequence-length", type=int, default=32)
+    th.add_argument("--learning-rate", type=float, default=0.001)
+    th.add_argument("--seed", type=int, default=42)
+    th.add_argument("--resume", action="store_true")
     gen = sub.add_parser("generate")
     gen.add_argument("--model", required=True)
     gen.add_argument("--prompt", required=True)
@@ -73,6 +83,18 @@ def main(argv=None):
         print(f"Training loss: {metrics['train_loss']:.4f}")
         print(f"Validation loss: {metrics['validation_loss']:.4f}")
         print("Note: this neural baseline uses one previous token; it is not the Transformer yet.")
+    elif args.command == "train-transformer-head":
+        text = Path(args.data).read_text(encoding="utf-8")
+        _, metrics = train_transformer_head(
+            text, args.output, args.steps, args.batch_size,
+            args.sequence_length, args.learning_rate, args.seed, args.resume,
+        )
+        print("Trained Transformer vocabulary head; backbone remains frozen.")
+        print(f"Steps: {metrics['steps']:,} (total: {metrics['total_steps']:,})")
+        print(f"Checkpoint: {args.output}")
+        print(f"Training loss: {metrics['training_loss']:.4f}")
+        print(f"Validation loss: {metrics['validation_loss']:.4f}")
+        print("This is a staged training milestone, not full Transformer backpropagation.")
     elif args.command == "generate":
         tokenizer = ByteTokenizer()
         with np.load(args.model, allow_pickle=False) as data:
