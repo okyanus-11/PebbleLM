@@ -37,3 +37,37 @@ def test_invalid_sampling_settings_raise(kwargs):
                                         d_ff=12, max_seq_len=8))
     with pytest.raises(ValueError):
         generate(model, [BOS], **kwargs)
+
+
+def test_utf8_constrained_generation_emits_valid_utf8():
+    class ByteSequenceModel:
+        def __init__(self):
+            self.config = ModelConfig(max_seq_len=8)
+            self.calls = 0
+
+        def forward(self, ids):
+            logits = np.full((len(ids), self.config.vocab_size), -100.0)
+            choices = [0xE2, 0x41, 0x82, 0xAC, EOS]
+            logits[-1, choices[min(self.calls, len(choices) - 1)]] = 100.0
+            self.calls += 1
+            return logits
+
+    result = generate(ByteSequenceModel(), [BOS], max_new_tokens=5,
+                      temperature=0, valid_utf8=True)
+    from pebble.tokenizer import ByteTokenizer
+    decoded = ByteTokenizer().decode(result[1:])
+    assert decoded == "€"
+
+
+def test_utf8_constraint_can_be_disabled_for_raw_byte_experiments():
+    class InvalidByteModel:
+        config = ModelConfig(max_seq_len=8)
+
+        def forward(self, ids):
+            logits = np.full((len(ids), self.config.vocab_size), -100.0)
+            logits[-1, 0xFF] = 100.0
+            return logits
+
+    result = generate(InvalidByteModel(), [BOS], max_new_tokens=1,
+                      temperature=0, valid_utf8=False)
+    assert result[-1] == 0xFF

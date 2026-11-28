@@ -106,7 +106,7 @@ Each derivative is checked against finite-difference numerical gradients. These 
 - Adam optimizer and resumable neural-baseline checkpoints.
 - Full NumPy Transformer backpropagation, Adam, global gradient clipping, and resumable optimizer checkpoints.
 - Finite-difference test for an attention projection gradient.
-- Local checkpoint save/load and autoregressive generation.
+- Local checkpoint save/load, UTF-8-constrained autoregressive generation, and autoregressive sampling controls.
 
 ## Interactive local chat
 

@@ -1,3 +1,39 @@
+
+def _utf8_allowed_tokens(generated_ids):
+    """Return byte-token IDs that can continue a valid UTF-8 stream."""
+    data = bytes(token for token in generated_ids if 0 <= token <= 255)
+    if not data:
+        return list(range(0x00, 0x80)) + list(range(0xC2, 0xF5))
+
+    # Find the final code point's leading byte and count its continuation bytes.
+    index = len(data) - 1
+    while index >= 0 and 0x80 <= data[index] <= 0xBF:
+        index -= 1
+    if index < 0:
+        return list(range(0x00, 0x80)) + list(range(0xC2, 0xF5))
+
+    lead = data[index]
+    tail = data[index + 1:]
+    if lead < 0x80 or lead > 0xF4:
+        return list(range(0x00, 0x80)) + list(range(0xC2, 0xF5))
+
+    expected = 1 if 0xC2 <= lead <= 0xDF else 2 if 0xE0 <= lead <= 0xEF else 3 if 0xF0 <= lead <= 0xF4 else 0
+    if len(tail) >= expected:
+        return list(range(0x00, 0x80)) + list(range(0xC2, 0xF5))
+
+    low, high = 0x80, 0xBF
+    if not tail:
+        if lead == 0xE0:
+            low = 0xA0
+        elif lead == 0xED:
+            high = 0x9F
+        elif lead == 0xF0:
+            low = 0x90
+        elif lead == 0xF4:
+            high = 0x8F
+    return list(range(low, high + 1))
+
+
 """Autoregressive sampling helpers for the NumPy Transformer."""
 import numpy as np
 from .model import TinyTransformer
@@ -6,7 +42,7 @@ from .tokenizer import BOS, EOS, PAD
 
 def generate(model: TinyTransformer, prompt_ids, max_new_tokens=40,
              temperature=0.8, top_k=40, seed=None, top_p=1.0,
-             repetition_penalty=1.0):
+             repetition_penalty=1.0, valid_utf8=True):
     if max_new_tokens < 0:
         raise ValueError("max_new_tokens must be non-negative")
     if temperature < 0:
