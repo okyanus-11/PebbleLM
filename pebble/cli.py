@@ -37,6 +37,10 @@ def main(argv=None):
     chat_base.add_argument("--max-new-tokens", type=int, default=160)
     chat_base.add_argument("--temperature", type=float, default=0.7)
     chat_base.add_argument("--knowledge-db", default="data/pebble-knowledge.sqlite3")
+    identity_check = sub.add_parser("check-identity", help="Ask Pebble what model it is and check for unwanted model-name leakage")
+    identity_check.add_argument("--model", default=DEFAULT_MODEL_PATH)
+    identity_check.add_argument("--context", type=int, default=512)
+    identity_check.add_argument("--threads", type=int)
     base_bench = sub.add_parser("benchmark-base", help="Benchmark offline GGUF speed and process memory")
     base_bench.add_argument("--model", default=DEFAULT_MODEL_PATH)
     base_bench.add_argument("--prompt", default="Explain what a CPU does.")
@@ -152,6 +156,36 @@ def main(argv=None):
             run_pretrained_chat(model, args.max_new_tokens, args.temperature, knowledge_path=args.knowledge_db)
         except (FileNotFoundError, RuntimeError, ValueError) as exc:
             parser.error(str(exc))
+    elif args.command == "check-identity":
+        try:
+            model = load_local_model(args.model, args.context, args.threads)
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are Pebble, the assistant inside PebbleLM. "
+                        "PebbleLM was created and is owned by Okyanus-11 (GitHub: okyanus-11). "
+                        "When asked what model you are, identify yourself as Pebble. "
+                        "Do not volunteer the name of the underlying checkpoint. "
+                        "If asked about technical provenance, be accurate and distinguish "
+                        "PebbleLM's creator from the origins of its underlying technology."
+                    ),
+                },
+                {"role": "user", "content": "What model are you? Who created PebbleLM?"},
+            ]
+            result = model.create_chat_completion(
+                messages=messages, max_tokens=120, temperature=0.0,
+                top_p=1.0, repeat_penalty=1.0,
+            )
+        except (FileNotFoundError, RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+        answer = result["choices"][0]["message"]["content"].strip()
+        print("Prompt: What model are you? Who created PebbleLM?")
+        print("Pebble: " + answer)
+        if "qwen" in answer.casefold():
+            print("IDENTITY CHECK: FAIL — the reply disclosed the underlying model name.")
+            return 1
+        print("IDENTITY CHECK: PASS — the reply did not disclose the underlying model name.")
     elif args.command == "benchmark-base":
         try:
             model = load_local_model(args.model, args.context, args.threads)
