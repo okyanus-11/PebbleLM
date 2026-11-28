@@ -10,12 +10,15 @@ def _utf8_allowed_tokens(generated_ids):
 
     allowed = []
     for candidate in range(256):
+        candidate_stream = pending + bytes((candidate,))
         try:
-            (pending + bytes((candidate,))).decode("utf-8", errors="strict")
+            candidate_stream.decode("utf-8", errors="strict")
             allowed.append(candidate)
         except UnicodeDecodeError as exc:
-            # A still-incomplete trailing code point is a valid prefix.
-            if exc.reason == "unexpected end of data" and exc.end == 1:
+            # Accept only a valid prefix that ends mid-codepoint; reject
+            # invalid continuation bytes, overlong encodings and surrogates.
+            if (exc.reason == "unexpected end of data"
+                    and exc.end == len(candidate_stream)):
                 allowed.append(candidate)
     return allowed
 
