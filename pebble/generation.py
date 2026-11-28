@@ -62,6 +62,25 @@ def generate(model: TinyTransformer, prompt_ids, max_new_tokens=40,
         logits[BOS] = -np.inf
         logits[PAD] = -np.inf
 
+        if valid_utf8:
+            allowed = _utf8_allowed_tokens(result)
+            disallowed = np.ones(256, dtype=bool)
+            disallowed[allowed] = False
+            logits[:256][disallowed] = -np.inf
+
+            # EOS may only end a complete UTF-8 stream.
+            raw_bytes = bytes(token for token in result if 0 <= token <= 255)
+            try:
+                raw_bytes.decode("utf-8", errors="strict")
+                incomplete_utf8 = False
+            except UnicodeDecodeError as exc:
+                incomplete_utf8 = (
+                    exc.reason == "unexpected end of data"
+                    and exc.end == len(raw_bytes)
+                )
+            if incomplete_utf8:
+                logits[EOS] = -np.inf
+
         if repetition_penalty != 1.0:
             seen = set(token for token in result if 0 <= token < 256)
             for token in seen:
