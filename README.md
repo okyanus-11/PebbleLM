@@ -2,7 +2,7 @@
 
 A tiny, CPU-first, fully local language-model research project targeting **approximately 400 MB RAM**.
 
-> **Status: early development.** PebbleLM has a statistical bigram baseline and a trainable neural bigram baseline. The decoder-only Transformer currently supports inference; full Transformer training is still under development.
+> **Status: early development.** PebbleLM has statistical and neural bigram baselines, NumPy Transformer inference, and an experimental full-Transformer training path. The trainer is newly implemented and still needs local validation and memory/performance benchmarking.
 
 ## Goals
 - Offline operation after setup; no API keys or cloud inference.
@@ -71,6 +71,24 @@ python -m pebble train-transformer-head --data examples/tiny_corpus.txt --output
 Continue the same head training with `--resume`. Use a substantially larger,
 clean text corpus for meaningful experiments; the bundled corpus is only a smoke test.
 
+## Full Transformer training (experimental)
+
+The new `train-transformer` command performs reverse-mode differentiation through
+the complete decoder: RMS normalization, causal multi-head attention, residual
+connections, GELU, feed-forward layers, embeddings, and the vocabulary head.
+Adam updates every parameter group, applies global gradient clipping, and saves
+optimizer moments so training can resume.
+
+```powershell
+python -m pebble train-transformer --data examples/tiny_corpus.txt --output models/pebble-transformer-full.npz --steps 100 --sequence-length 32 --batch-size 1
+```
+
+Resume the same checkpoint by adding `--resume`. Use a larger, clean corpus for
+real experiments; the bundled corpus is only a smoke test. This implementation
+is CPU-first and NumPy-only, but its actual RAM use and training speed must be
+measured on the target machine. The earlier `train-transformer-head` command
+remains available for head-only experiments.
+
 ## Transformer training foundations
 
 PebbleLM now includes independently tested NumPy derivatives for:
@@ -86,7 +104,8 @@ Each derivative is checked against finite-difference numerical gradients. These 
 - Small causal Transformer implemented with NumPy for inference.
 - Statistical and trainable neural bigram baselines.
 - Adam optimizer and resumable neural-baseline checkpoints.
-- Standalone Transformer-training gradient primitives with numerical checks.
+- Full NumPy Transformer backpropagation, Adam, global gradient clipping, and resumable optimizer checkpoints.
+- Finite-difference test for an attention projection gradient.
 - Local checkpoint save/load and autoregressive generation.
 
 ## Roadmap
@@ -95,7 +114,7 @@ Each derivative is checked against finite-difference numerical gradients. These 
 - [x] Statistical and trainable neural bigram baselines
 - [x] Resume neural baseline training with optimizer state
 - [x] Cross-entropy, RMSNorm, softmax, and GELU gradient primitives
-- [ ] Full Transformer backpropagation and optimizer
+- [x] Full Transformer backpropagation and optimizer (experimental; local validation pending)
 - [ ] RAM/speed benchmarks
 - [ ] Quantized Transformer inference
 - [ ] Chat interface, CI, and expanded tests
