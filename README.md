@@ -39,7 +39,7 @@ Keep training and evaluation material separate. Do not evaluate on the same text
 python -m pebble train-transformer --data data/combined.txt --output models/pebble-transformer-full.npz --steps 1000 --sequence-length 64 --batch-size 1
 ```
 
-Resume from the same checkpoint with `--resume`. Training updates embeddings, attention, feed-forward layers, and the vocabulary head using NumPy backpropagation and Adam. The bundled tiny corpus is only a smoke-test fixture and cannot teach useful language.
+Resume from the same checkpoint with `--resume`. By default, the trainer writes a resumable checkpoint every 100 optimizer steps and prints progress every 100 steps. Change these with `--checkpoint-every` and `--log-every`; set checkpoint interval to 0 to save only at completion. If Ctrl+C interrupts training, the latest completed step and Adam state are saved so you can resume. Training updates embeddings, attention, feed-forward layers, and the vocabulary head using NumPy backpropagation and Adam. The bundled tiny corpus is only a smoke-test fixture and cannot teach useful language.
 
 The default model is deliberately tiny (about 107k parameters). A larger clean corpus and substantial training are required before generation becomes coherent. More training cannot compensate for a poor or repetitive corpus.
 

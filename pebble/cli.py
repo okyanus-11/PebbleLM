@@ -57,6 +57,10 @@ def main(argv=None):
     full.add_argument("--grad-clip", type=float, default=1.0)
     full.add_argument("--seed", type=int, default=42)
     full.add_argument("--resume", action="store_true")
+    full.add_argument("--checkpoint-every", type=int, default=100,
+                      help="Save a resumable checkpoint every N steps (0 disables periodic saves)")
+    full.add_argument("--log-every", type=int, default=100,
+                      help="Print training progress every N steps")
     prep = sub.add_parser("prepare-corpus", help="Combine a text file or folder into a clean UTF-8 corpus")
     prep.add_argument("--input", required=True)
     prep.add_argument("--output", default="data/combined-corpus.txt")
@@ -153,8 +157,18 @@ def main(argv=None):
         print("This is a staged training milestone, not full Transformer backpropagation.")
     elif args.command == "train-transformer":
         text, corpus_stats = load_corpus(args.data)
-        _, metrics = train_transformer(text, args.output, args.steps, args.batch_size,
-            args.sequence_length, args.learning_rate, args.seed, args.resume, args.grad_clip)
+        if args.log_every <= 0:
+            parser.error("--log-every must be positive")
+        def show_progress(item):
+            if item["step"] % args.log_every == 0 or item["step"] == args.steps:
+                print("Step {:,} (total {:,}) | loss {:.4f}".format(
+                    item["step"], item["total_steps"], item["loss"]
+                ), flush=True)
+        _, metrics = train_transformer(
+            text, args.output, args.steps, args.batch_size,
+            args.sequence_length, args.learning_rate, args.seed, args.resume,
+            args.grad_clip, args.checkpoint_every, show_progress,
+        )
         print("Trained all Transformer parameters: embeddings, attention, MLP, and vocabulary head.")
         print(f"Steps: {metrics['steps']:,} (total: {metrics['total_steps']:,})")
         print(f"Checkpoint: {args.output}")

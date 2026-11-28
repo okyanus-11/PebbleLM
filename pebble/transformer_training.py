@@ -99,12 +99,16 @@ def _save_training_checkpoint(model, destination, first, second, total_steps):
 
 def train_transformer(text, output_path, steps=100, batch_size=1,
                       sequence_length=32, learning_rate=0.0003, seed=42,
-                      resume=False, grad_clip=1.0):
+                      resume=False, grad_clip=1.0, checkpoint_every=100,
+                      progress_callback=None):
     if min(steps, batch_size, sequence_length) <= 0 or learning_rate <= 0:
         raise ValueError("steps, batch_size, sequence_length, and learning_rate must be positive")
     if grad_clip < 0:
         raise ValueError("grad_clip cannot be negative")
+    if checkpoint_every < 0:
+        raise ValueError("checkpoint_every cannot be negative")
     destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
     if resume:
         if not destination.is_file():
             raise FileNotFoundError(f"Cannot resume: checkpoint not found: {destination}")
@@ -121,22 +125,41 @@ def train_transformer(text, output_path, steps=100, batch_size=1,
     else:
         first, second, step_offset = _state_like(params), _state_like(params), 0
     losses = []
-    for local_step in range(1, steps + 1):
-        inputs, targets = dataset.sample_train(batch_size, rng)
-        grads = _state_like(params)
-        batch_loss = 0.0
-        for row, target in zip(inputs, targets):
-            logits, cache = model.forward_with_cache(row)
-            loss, grad_logits = cross_entropy_with_grad(logits, target)
-            batch_loss += loss
-            _accumulate(grads, model.backward(grad_logits, cache))
-        for array in _all_arrays(grads):
-            array /= batch_size
-        _clip(grads, grad_clip)
-        _adam(params, grads, first, second, step_offset + local_step, learning_rate)
-        losses.append(batch_loss / batch_size)
+    completed_steps = 0
+    try:
+        for local_step in range(1, steps + 1):
+            inputs, targets = dataset.sample_train(batch_size, rng)
+            grads = _state_like(params)
+            batch_loss = 0.0
+            for row, target in zip(inputs, targets):
+                logits, cache = model.forward_with_cache(row)
+                loss, grad_logits = cross_entropy_with_grad(logits, target)
+                batch_loss += loss
+                _accumulate(grads, model.backward(grad_logits, cache))
+            for array in _all_arrays(grads):
+                array /= batch_size
+            _clip(grads, grad_clip)
+            _adam(params, grads, first, second, step_offset + local_step, learning_rate)
+            step_loss = batch_loss / batch_size
+            losses.append(step_loss)
+            completed_steps = local_step
+            if checkpoint_every and local_step % checkpoint_every == 0:
+                _save_training_checkpoint(
+                    model, destination, first, second, step_offset + local_step
+                )
+            if progress_callback is not None:
+                progress_callback({
+                    "step": local_step,
+                    "total_steps": step_offset + local_step,
+                    "loss": float(step_loss),
+                })
+    except KeyboardInterrupt:
+        _save_training_checkpoint(
+            model, destination, first, second, step_offset + completed_steps
+        )
+        print("\\nTraining interrupted. Resumable checkpoint saved at {}.".format(destination))
+        raise
     validation_loss = _evaluate(model, dataset, batch_size=min(batch_size, 4))
-    destination.parent.mkdir(parents=True, exist_ok=True)
     _save_training_checkpoint(model, destination, first, second, step_offset + steps)
     return model, {"steps": steps, "total_steps": step_offset + steps,
                    "training_loss": float(np.mean(losses)),
