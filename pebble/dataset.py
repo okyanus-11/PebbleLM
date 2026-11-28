@@ -1,0 +1,49 @@
+"""Contiguous byte-token windows for CPU-friendly causal language-model training."""
+import numpy as np
+
+from .tokenizer import ByteTokenizer, BOS, EOS
+
+
+class TokenDataset:
+    """A deterministic train/validation split with randomly sampled next-token windows."""
+
+    def __init__(self, text, sequence_length=64, validation_fraction=0.1):
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("Corpus text is empty")
+        if sequence_length <= 0:
+            raise ValueError("sequence_length must be positive")
+        if not 0.0 < validation_fraction < 1.0:
+            raise ValueError("validation_fraction must be between 0 and 1")
+
+        encoded = np.asarray(
+            [BOS, *ByteTokenizer().encode(text), EOS], dtype=np.int64
+        )
+        split = int(len(encoded) * (1.0 - validation_fraction))
+        split = min(max(split, sequence_length + 1), len(encoded) - 2)
+        self.train_tokens = encoded[:split]
+        self.validation_tokens = encoded[split - 1:]
+        self.sequence_length = int(sequence_length)
+
+        if len(self.train_tokens) < sequence_length + 1:
+            raise ValueError("Corpus is too short for the requested sequence_length")
+        if len(self.validation_tokens) < 2:
+            raise ValueError("Corpus is too short for a validation window")
+
+    def _sample(self, tokens, batch_size, rng):
+        if batch_size <= 0:
+            raise ValueError("batch_size must be positive")
+        max_start = len(tokens) - self.sequence_length - 1
+        if max_start < 0:
+            raise ValueError("Token split is too short for sequence_length")
+        starts = rng.integers(0, max_start + 1, size=batch_size)
+        x = np.stack([tokens[i:i + self.sequence_length] for i in starts])
+        y = np.stack([tokens[i + 1:i + self.sequence_length + 1] for i in starts])
+        return x, y
+
+    def sample_train(self, batch_size, rng=None):
+        return self._sample(self.train_tokens, batch_size, rng or np.random.default_rng())
+
+    def sample_validation(self, batch_size, rng=None):
+        return self._sample(
+            self.validation_tokens, batch_size, rng or np.random.default_rng()
+        )
