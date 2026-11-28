@@ -129,6 +129,20 @@ Each derivative is checked against finite-difference numerical gradients. These 
 - Finite-difference test for an attention projection gradient.
 - Local checkpoint save/load, UTF-8-constrained autoregressive generation, autoregressive sampling controls, and a process-level inference benchmark.
 
+## INT8 quantized inference
+
+Convert a trained float32 Transformer checkpoint to an inference-only INT8 checkpoint:
+
+```powershell
+python -m pebble quantize --model models/pebble-transformer-full.npz --output models/pebble-transformer-int8.npz
+python -m pebble generate --model models/pebble-transformer-int8.npz --prompt "Hello" --max-new-tokens 100
+```
+
+Weights use symmetric per-output-channel INT8 quantization with float32 activations.
+The runtime dequantizes matrices for NumPy matmul. This reduces persistent weight
+storage, but does not promise a 4x reduction in total process RSS or faster inference.
+Quantized checkpoints are inference-only; keep the float32 checkpoint for training.
+
 ## Inference benchmark
 
 Measure autoregressive CPU speed and process memory for a Transformer checkpoint:
@@ -164,7 +178,7 @@ corpus will behave like a capable assistant.
 - [x] Full Transformer backpropagation and optimizer (experimental; local validation pending)
 - [x] Initial RAM/speed benchmark command (process RSS and tokens/second)
 - [x] Recursive local text-corpus ingestion and duplicate filtering
-- [ ] Quantized Transformer inference
+- [x] INT8 weight-only Transformer conversion and inference
 - [x] Basic multi-turn terminal chat interface\n- [ ] CI and expanded tests
 
 ## License

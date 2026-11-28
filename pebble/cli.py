@@ -11,6 +11,7 @@ from .config import ModelConfig
 from .corpus import load_corpus
 from .generation import generate
 from .model import TinyTransformer
+from .quantization import QuantizedTransformer, quantize_checkpoint
 from .neural import NeuralBigram, train_neural_bigram
 from .transformer_training import train_transformer_head, train_transformer
 from .tokenizer import ByteTokenizer
@@ -58,6 +59,9 @@ def main(argv=None):
     prep = sub.add_parser("prepare-corpus", help="Combine a text file or folder into a clean UTF-8 corpus")
     prep.add_argument("--input", required=True)
     prep.add_argument("--output", default="data/combined-corpus.txt")
+    quant = sub.add_parser("quantize", help="Convert float32 Transformer weights to INT8")
+    quant.add_argument("--model", required=True)
+    quant.add_argument("--output", default="models/pebble-transformer-int8.npz")
     bench = sub.add_parser("benchmark", help="Measure local Transformer generation speed and process memory")
     bench.add_argument("--model", required=True)
     bench.add_argument("--prompt", default="Hello")
@@ -151,12 +155,24 @@ def main(argv=None):
         print(f"Checkpoint: {args.output}")
         print(f"Training loss: {metrics['training_loss']:.4f}")
         print(f"Validation loss: {metrics['validation_loss']:.4f}")
+    elif args.command == "quantize":
+        try:
+            metrics = quantize_checkpoint(args.model, args.output)
+        except (ValueError, KeyError) as exc:
+            parser.error(str(exc))
+        print(f"Quantized checkpoint: {args.output}")
+        print(f"Float32 weights: {metrics['float32_weight_bytes'] / 1024**2:.3f} MiB")
+        print(f"INT8 weights + scales: {metrics['quantized_weight_bytes'] / 1024**2:.3f} MiB")
+        print(f"Weight storage reduction: {metrics['storage_ratio']:.2f}x")
     elif args.command == "benchmark":
         with np.load(args.model, allow_pickle=False) as data:
             model_type = str(data["model_type"].item()) if "model_type" in data.files else "transformer"
-        if model_type != "transformer":
-            parser.error("benchmark currently requires a Transformer checkpoint")
-        model = TinyTransformer.load(args.model)
+        if model_type == "quantized_transformer":
+            model = QuantizedTransformer.load(args.model)
+        elif model_type == "transformer":
+            model = TinyTransformer.load(args.model)
+        else:
+            parser.error("benchmark requires a Transformer checkpoint")
         prompt_ids = ByteTokenizer().encode(args.prompt, add_bos=True)
         try:
             metrics = benchmark_generation(model, prompt_ids, args.tokens,
@@ -179,7 +195,7 @@ def main(argv=None):
             model_type = str(data["model_type"].item()) if "model_type" in data.files else "transformer"
         if model_type != "transformer":
             parser.error("chat currently requires a Transformer checkpoint")
-        model = TinyTransformer.load(args.model)
+        model = QuantizedTransformer.load(args.model) if model_type == "quantized_transformer" else TinyTransformer.load(args.model)
         run_chat(model, args.max_new_tokens, args.temperature, args.top_k,
                  args.top_p, args.repetition_penalty, args.seed)
     elif args.command == "generate":
@@ -193,6 +209,9 @@ def main(argv=None):
         elif model_type == "neural_bigram":
             model = NeuralBigram.load(args.model)
             result = model.generate(prompt, args.max_new_tokens, args.temperature, args.seed)
+        elif model_type == "quantized_transformer":
+            model = QuantizedTransformer.load(args.model)
+            result = generate(model, prompt, args.max_new_tokens, args.temperature, args.top_k, args.seed, args.top_p, args.repetition_penalty)
         else:
             model = TinyTransformer.load(args.model)
             result = generate(model, prompt, args.max_new_tokens, args.temperature, args.top_k, args.seed, args.top_p, args.repetition_penalty)
