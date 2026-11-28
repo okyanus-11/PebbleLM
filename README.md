@@ -2,7 +2,7 @@
 
 A tiny, CPU-first, fully local language-model research project targeting **approximately 400 MB RAM**.
 
-> **Status: early development.** PebbleLM has a statistical bigram baseline and a trainable neural bigram baseline. The decoder-only Transformer is implemented for inference experiments, but Transformer gradient training is not implemented yet.
+> **Status: early development.** PebbleLM has a statistical bigram baseline and a trainable neural bigram baseline. The decoder-only Transformer currently supports inference; full Transformer training is still under development.
 
 ## Goals
 - Offline operation after setup; no API keys or cloud inference.
@@ -29,7 +29,7 @@ python -m pebble info
 python -m pebble train --data examples/tiny_corpus.txt --output models/pebble-bigram.npz
 ```
 
-This compact transition-count model is useful as a reference baseline, but it only considers the previous byte. The bundled 232-byte smoke-test corpus is far too small to produce useful prose.
+This compact transition-count model is useful as a reference baseline, but it only considers the previous byte. The bundled smoke-test corpus is far too small to produce useful prose.
 
 ## Train and resume the neural baseline
 
@@ -44,9 +44,7 @@ Continue training the same checkpoint with:
 python -m pebble train-neural --data examples/tiny_corpus.txt --output models/pebble-neural.npz --steps 500 --resume
 ```
 
-The neural model learns a 32-dimensional embedding and output projection with minibatch cross-entropy and Adam. Checkpoints preserve both weights and Adam moments, so resumed training continues the optimizer rather than restarting it. The reported step count is the number of additional steps in that run.
-
-This is still a **neural bigram**: it sees only the immediately preceding token, so it cannot maintain a topic or follow instructions. The tiny bundled corpus is only for pipeline tests; use a larger, clean UTF-8 corpus for meaningful experiments.
+The neural model learns a compact embedding and output projection with minibatch cross-entropy and Adam. Checkpoints preserve weights and Adam moments. This is still a **neural bigram**: it sees only the immediately preceding token and cannot maintain a topic or follow instructions.
 
 ## Transformer research model
 
@@ -54,24 +52,33 @@ This is still a **neural bigram**: it sees only the immediately preceding token,
 python -m pebble init --output models/pebble-transformer-untrained.npz
 ```
 
-This creates random weights for testing the inference pipeline. It does not create a trained chatbot.
+This creates random weights for testing inference. It is not a trained chatbot.
+
+## Transformer training foundations
+
+PebbleLM now includes independently tested NumPy derivatives for:
+- Stable minibatch cross-entropy.
+- RMS normalization.
+- Softmax.
+- The tanh-approximate GELU activation used by the Transformer.
+
+Each derivative is checked against finite-difference numerical gradients. These are training building blocks, **not yet an end-to-end Transformer trainer**.
 
 ## Current components
 - UTF-8 byte tokenizer (259 token IDs including special tokens).
-- Small causal Transformer implemented with NumPy.
-- Statistical bigram baseline and trainable neural bigram baseline.
-- Adam optimizer, validation loss, and resumable optimizer checkpoints for the neural baseline.
+- Small causal Transformer implemented with NumPy for inference.
+- Statistical and trainable neural bigram baselines.
+- Adam optimizer and resumable neural-baseline checkpoints.
+- Standalone Transformer-training gradient primitives with numerical checks.
 - Local checkpoint save/load and autoregressive generation.
-- CLI: `info`, `init`, `train`, `train-neural`, and `generate`.
 
 ## Roadmap
-- [x] Project foundation
-- [x] Byte tokenizer and tiny Transformer
-- [x] Transformer checkpointing and generation
-- [x] Statistical baseline and checkpointing
-- [x] Trainable neural baseline with Adam and validation loss
+- [x] Project foundation and byte tokenizer
+- [x] NumPy Transformer inference and checkpointing
+- [x] Statistical and trainable neural bigram baselines
 - [x] Resume neural baseline training with optimizer state
-- [ ] Backpropagation and optimizer for the Transformer
+- [x] Cross-entropy, RMSNorm, softmax, and GELU gradient primitives
+- [ ] Full Transformer backpropagation and optimizer
 - [ ] RAM/speed benchmarks
 - [ ] Quantized Transformer inference
 - [ ] Chat interface, CI, and expanded tests
