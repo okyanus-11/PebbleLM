@@ -108,7 +108,7 @@ def _save_training_checkpoint(model, destination, first, second, total_steps):
 def train_transformer(text, output_path, steps=100, batch_size=1,
                       sequence_length=32, learning_rate=0.0003, seed=42,
                       resume=False, grad_clip=1.0, checkpoint_every=100,
-                      progress_callback=None):
+                      progress_callback=None, config=None):
     if min(steps, batch_size, sequence_length) <= 0 or learning_rate <= 0:
         raise ValueError("steps, batch_size, sequence_length, and learning_rate must be positive")
     if grad_clip < 0:
@@ -123,8 +123,17 @@ def train_transformer(text, output_path, steps=100, batch_size=1,
         model = TinyTransformer.load(destination)
         if sequence_length > model.config.max_seq_len:
             raise ValueError("sequence_length exceeds checkpoint max_seq_len")
+        if config is not None:
+            fields = ("vocab_size", "d_model", "n_heads", "n_layers",
+                      "d_ff", "max_seq_len", "norm_eps")
+            if any(getattr(config, key) != getattr(model.config, key) for key in fields):
+                raise ValueError("requested architecture does not match the resumed checkpoint")
     else:
-        model = TinyTransformer(ModelConfig(max_seq_len=max(128, sequence_length), seed=seed))
+        config = config or ModelConfig(max_seq_len=max(128, sequence_length), seed=seed)
+        config.validate()
+        if sequence_length > config.max_seq_len:
+            raise ValueError("sequence_length exceeds configured max_seq_len")
+        model = TinyTransformer(config)
     dataset = TokenDataset(text, sequence_length=sequence_length)
     rng = np.random.default_rng(seed)
     params = model.parameters()

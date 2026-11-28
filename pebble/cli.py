@@ -53,6 +53,11 @@ def main(argv=None):
     full.add_argument("--steps", type=int, default=100)
     full.add_argument("--batch-size", type=int, default=1)
     full.add_argument("--sequence-length", type=int, default=32)
+    full.add_argument("--d-model", type=int, default=64)
+    full.add_argument("--n-heads", type=int, default=4)
+    full.add_argument("--n-layers", type=int, default=2)
+    full.add_argument("--d-ff", type=int, default=128)
+    full.add_argument("--max-seq-len", type=int, default=128)
     full.add_argument("--learning-rate", type=float, default=0.0003)
     full.add_argument("--grad-clip", type=float, default=1.0)
     full.add_argument("--seed", type=int, default=42)
@@ -168,6 +173,11 @@ def main(argv=None):
             text, args.output, args.steps, args.batch_size,
             args.sequence_length, args.learning_rate, args.seed, args.resume,
             args.grad_clip, args.checkpoint_every, show_progress,
+            config=ModelConfig(
+                d_model=args.d_model, n_heads=args.n_heads,
+                n_layers=args.n_layers, d_ff=args.d_ff,
+                max_seq_len=args.max_seq_len, seed=args.seed,
+            ),
         )
         print("Trained all Transformer parameters: embeddings, attention, MLP, and vocabulary head.")
         print(f"Steps: {metrics['steps']:,} (total: {metrics['total_steps']:,})")
