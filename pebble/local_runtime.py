@@ -64,7 +64,7 @@ def load_local_model(model_path, context_size=512, threads=None):
     if count < 1:
         raise ValueError("threads must be positive")
     return Llama(
-        model_path=str(path), n_ctx=context_size, n_threads=count,
+        model_path=str(path), chat_format="chatml", n_ctx=context_size, n_threads=count,
         n_threads_batch=count, n_batch=64, n_ubatch=64,
         n_gpu_layers=0, use_mmap=True, use_mlock=False, verbose=False,
     )
@@ -103,10 +103,9 @@ def run_pretrained_chat(model, max_new_tokens=160, temperature=0.7,
         raise ValueError("max_new_tokens must be positive")
     system_message = {
         "role": "system",
-        "content": ("You are Pebble, a helpful, capable AI assistant. Answer the user directly using your existing knowledge. "
-                    "Do not say you cannot help because you are offline, and do not ask for an internet link unless the user specifically requests current or external information. "
-                    "You do not have web access in this chat. If you are unsure, say so plainly instead of making things up. "
-                    "Keep casual replies natural and concise; explain more when the user asks for detail.")
+        "content": ("You are Pebble, a helpful assistant. Answer the user's latest message directly. "
+                    "Use your own knowledge, explain clearly, and do not repeat the user's message. "
+                    "If you do not know something, say so. Keep replies concise unless asked for detail.")
     }
     messages = [system_message]
     output_fn("PebbleLM offline chat. /help for commands; /exit quits.")
