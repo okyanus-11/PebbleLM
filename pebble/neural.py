@@ -1,5 +1,4 @@
 """A trainable, CPU-only neural bigram model used as a bridge to Transformer training."""
-import json
 from pathlib import Path
 
 import numpy as np
@@ -25,16 +24,22 @@ class NeuralBigram:
             raise ValueError("token ID outside vocabulary")
         return self.embedding[ids] @ self.output + self.bias
 
-    def save(self, path):
-        np.savez_compressed(
-            path,
-            model_type=np.asarray("neural_bigram"),
-            embedding_dim=np.asarray(self.embedding_dim),
-            seed=np.asarray(self.seed),
-            embedding=self.embedding,
-            output=self.output,
-            bias=self.bias,
-        )
+    def save(self, path, optimizer_state=None):
+        payload = {
+            "model_type": np.asarray("neural_bigram"),
+            "embedding_dim": np.asarray(self.embedding_dim),
+            "seed": np.asarray(self.seed),
+            "embedding": self.embedding,
+            "output": self.output,
+            "bias": self.bias,
+        }
+        if optimizer_state is not None:
+            payload["optimizer_step"] = np.asarray(optimizer_state["step"])
+            for i, value in enumerate(optimizer_state["first"]):
+                payload[f"adam_first_{i}"] = value
+            for i, value in enumerate(optimizer_state["second"]):
+                payload[f"adam_second_{i}"] = value
+        np.savez_compressed(path, **payload)
 
     @classmethod
     def load(cls, path):
@@ -84,8 +89,9 @@ def train_neural_bigram(
     embedding_dim=32,
     learning_rate=0.01,
     seed=42,
+    resume=False,
 ):
-    """Train with minibatch cross-entropy and Adam; returns model and metrics."""
+    """Train with minibatch cross-entropy and Adam; optionally resume optimizer state."""
     if not text.strip():
         raise ValueError("Corpus text is empty")
     if steps <= 0 or batch_size <= 0 or learning_rate <= 0:
@@ -103,14 +109,31 @@ def train_neural_bigram(
     x_train, y_train = x_all[:split], y_all[:split]
     x_val, y_val = x_all[split:], y_all[split:]
 
-    model = NeuralBigram(embedding_dim=embedding_dim, seed=seed)
+    destination = Path(output_path)
+    if resume:
+        if not destination.is_file():
+            raise FileNotFoundError(f"Cannot resume: checkpoint not found: {destination}")
+        model = NeuralBigram.load(destination)
+        if model.embedding_dim != embedding_dim:
+            raise ValueError("embedding_dim must match the checkpoint when resuming")
+        with np.load(destination, allow_pickle=False) as data:
+            if "optimizer_step" not in data.files:
+                raise ValueError("Checkpoint has no Adam state; train it without --resume first")
+            first = [data[f"adam_first_{i}"].copy() for i in range(3)]
+            second = [data[f"adam_second_{i}"].copy() for i in range(3)]
+            step_offset = int(data["optimizer_step"].item())
+    else:
+        model = NeuralBigram(embedding_dim=embedding_dim, seed=seed)
+        first = [np.zeros_like(p) for p in (model.embedding, model.output, model.bias)]
+        second = [np.zeros_like(p) for p in (model.embedding, model.output, model.bias)]
+        step_offset = 0
+
     params = [model.embedding, model.output, model.bias]
-    first = [np.zeros_like(p) for p in params]
-    second = [np.zeros_like(p) for p in params]
-    rng = np.random.default_rng(seed + 1)
+    rng = np.random.default_rng(seed + step_offset + 1)
     beta1, beta2, eps = 0.9, 0.999, 1e-8
 
-    for step in range(1, steps + 1):
+    for local_step in range(1, steps + 1):
+        step = step_offset + local_step
         indices = rng.integers(0, len(x_train), size=batch_size)
         xb, yb = x_train[indices], y_train[indices]
         hidden = model.embedding[xb]
@@ -137,7 +160,11 @@ def train_neural_bigram(
 
     train_loss = _cross_entropy(model.logits(x_train), y_train)
     val_loss = _cross_entropy(model.logits(x_val), y_val)
-    destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    model.save(destination)
-    return model, {"steps": steps, "train_loss": train_loss, "validation_loss": val_loss}
+    model.save(destination, {"first": first, "second": second, "step": step_offset + steps})
+    return model, {
+        "steps": steps,
+        "total_steps": step_offset + steps,
+        "train_loss": train_loss,
+        "validation_loss": val_loss,
+    }

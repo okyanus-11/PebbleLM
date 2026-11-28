@@ -26,11 +26,12 @@ def main(argv=None):
     neural = sub.add_parser("train-neural", help="Train a tiny neural next-byte model with Adam")
     neural.add_argument("--data", required=True)
     neural.add_argument("--output", default="models/pebble-neural.npz")
-    neural.add_argument("--steps", type=int, default=1000)
+    neural.add_argument("--steps", type=int, default=1000, help="Additional Adam steps to run")
     neural.add_argument("--batch-size", type=int, default=64)
     neural.add_argument("--embedding-dim", type=int, default=32)
     neural.add_argument("--learning-rate", type=float, default=0.01)
     neural.add_argument("--seed", type=int, default=42)
+    neural.add_argument("--resume", action="store_true", help="Continue from an existing neural checkpoint and Adam state")
     gen = sub.add_parser("generate")
     gen.add_argument("--model", required=True)
     gen.add_argument("--prompt", required=True)
@@ -63,9 +64,11 @@ def main(argv=None):
         text = Path(args.data).read_text(encoding="utf-8")
         _, metrics = train_neural_bigram(
             text, args.output, args.steps, args.batch_size,
-            args.embedding_dim, args.learning_rate, args.seed,
+            args.embedding_dim, args.learning_rate, args.seed, args.resume,
         )
-        print(f"Trained neural bigram model for {metrics['steps']:,} Adam steps.")
+        action = "Resumed and trained" if args.resume else "Trained"
+        print(f"{action} neural bigram model for {metrics['steps']:,} additional Adam steps.")
+        print(f"Total optimizer steps: {metrics['total_steps']:,}")
         print(f"Checkpoint: {args.output}")
         print(f"Training loss: {metrics['train_loss']:.4f}")
         print(f"Validation loss: {metrics['validation_loss']:.4f}")

@@ -2,7 +2,7 @@
 
 A tiny, CPU-first, fully local language-model research project targeting **approximately 400 MB RAM**.
 
-> **Status: early development.** PebbleLM now has a statistical bigram baseline and a trainable neural bigram baseline. The decoder-only Transformer is implemented for inference experiments, but Transformer gradient training is not implemented yet.
+> **Status: early development.** PebbleLM has a statistical bigram baseline and a trainable neural bigram baseline. The decoder-only Transformer is implemented for inference experiments, but Transformer gradient training is not implemented yet.
 
 ## Goals
 - Offline operation after setup; no API keys or cloud inference.
@@ -31,14 +31,22 @@ python -m pebble train --data examples/tiny_corpus.txt --output models/pebble-bi
 
 This compact transition-count model is useful as a reference baseline, but it only considers the previous byte. The bundled 232-byte smoke-test corpus is far too small to produce useful prose.
 
-## Train the neural baseline
+## Train and resume the neural baseline
 
 ```powershell
 python -m pebble train-neural --data examples/tiny_corpus.txt --output models/pebble-neural.npz --steps 1000
 python -m pebble generate --model models/pebble-neural.npz --prompt "Hello" --max-new-tokens 100
 ```
 
-This model learns a 32-dimensional embedding and output projection with minibatch cross-entropy and Adam. It reports training and held-out validation loss and saves a reloadable checkpoint. It is still a **neural bigram**: it sees only the immediately preceding token, so it cannot maintain a topic or follow instructions. The tiny bundled corpus is only for pipeline tests; use a larger, clean UTF-8 corpus for meaningful experiments.
+Continue training the same checkpoint with:
+
+```powershell
+python -m pebble train-neural --data examples/tiny_corpus.txt --output models/pebble-neural.npz --steps 500 --resume
+```
+
+The neural model learns a 32-dimensional embedding and output projection with minibatch cross-entropy and Adam. Checkpoints preserve both weights and Adam moments, so resumed training continues the optimizer rather than restarting it. The reported step count is the number of additional steps in that run.
+
+This is still a **neural bigram**: it sees only the immediately preceding token, so it cannot maintain a topic or follow instructions. The tiny bundled corpus is only for pipeline tests; use a larger, clean UTF-8 corpus for meaningful experiments.
 
 ## Transformer research model
 
@@ -52,7 +60,7 @@ This creates random weights for testing the inference pipeline. It does not crea
 - UTF-8 byte tokenizer (259 token IDs including special tokens).
 - Small causal Transformer implemented with NumPy.
 - Statistical bigram baseline and trainable neural bigram baseline.
-- Adam optimizer and train/validation cross-entropy for the neural baseline.
+- Adam optimizer, validation loss, and resumable optimizer checkpoints for the neural baseline.
 - Local checkpoint save/load and autoregressive generation.
 - CLI: `info`, `init`, `train`, `train-neural`, and `generate`.
 
@@ -62,8 +70,8 @@ This creates random weights for testing the inference pipeline. It does not crea
 - [x] Transformer checkpointing and generation
 - [x] Statistical baseline and checkpointing
 - [x] Trainable neural baseline with Adam and validation loss
+- [x] Resume neural baseline training with optimizer state
 - [ ] Backpropagation and optimizer for the Transformer
-- [ ] Resume training
 - [ ] RAM/speed benchmarks
 - [ ] Quantized Transformer inference
 - [ ] Chat interface, CI, and expanded tests
