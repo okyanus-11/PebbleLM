@@ -9,7 +9,7 @@ from .config import ModelConfig
 from .generation import generate
 from .model import TinyTransformer
 from .neural import NeuralBigram, train_neural_bigram
-from .transformer_training import train_transformer_head
+from .transformer_training import train_transformer_head, train_transformer
 from .tokenizer import ByteTokenizer
 from .training import train_file
 
@@ -42,6 +42,16 @@ def main(argv=None):
     th.add_argument("--learning-rate", type=float, default=0.001)
     th.add_argument("--seed", type=int, default=42)
     th.add_argument("--resume", action="store_true")
+    full = sub.add_parser("train-transformer", help="Train all Transformer layers with NumPy backpropagation")
+    full.add_argument("--data", required=True)
+    full.add_argument("--output", default="models/pebble-transformer-full.npz")
+    full.add_argument("--steps", type=int, default=100)
+    full.add_argument("--batch-size", type=int, default=1)
+    full.add_argument("--sequence-length", type=int, default=32)
+    full.add_argument("--learning-rate", type=float, default=0.0003)
+    full.add_argument("--grad-clip", type=float, default=1.0)
+    full.add_argument("--seed", type=int, default=42)
+    full.add_argument("--resume", action="store_true")
     gen = sub.add_parser("generate")
     gen.add_argument("--model", required=True)
     gen.add_argument("--prompt", required=True)
@@ -95,6 +105,15 @@ def main(argv=None):
         print(f"Training loss: {metrics['training_loss']:.4f}")
         print(f"Validation loss: {metrics['validation_loss']:.4f}")
         print("This is a staged training milestone, not full Transformer backpropagation.")
+    elif args.command == "train-transformer":
+        text = Path(args.data).read_text(encoding="utf-8")
+        _, metrics = train_transformer(text, args.output, args.steps, args.batch_size,
+            args.sequence_length, args.learning_rate, args.seed, args.resume, args.grad_clip)
+        print("Trained all Transformer parameters: embeddings, attention, MLP, and vocabulary head.")
+        print(f"Steps: {metrics['steps']:,} (total: {metrics['total_steps']:,})")
+        print(f"Checkpoint: {args.output}")
+        print(f"Training loss: {metrics['training_loss']:.4f}")
+        print(f"Validation loss: {metrics['validation_loss']:.4f}")
     elif args.command == "generate":
         tokenizer = ByteTokenizer()
         with np.load(args.model, allow_pickle=False) as data:
