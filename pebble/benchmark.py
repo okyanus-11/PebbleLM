@@ -31,12 +31,27 @@ def memory_snapshot():
 
         counters = PROCESS_MEMORY_COUNTERS_EX()
         counters.cb = ctypes.sizeof(counters)
-        process = ctypes.windll.kernel32.GetCurrentProcess()
-        ok = ctypes.windll.psapi.GetProcessMemoryInfo(
+
+        # Declare the Windows API signatures explicitly. Without argtypes,
+        # ctypes may pass the pseudo-handle as a 32-bit integer on 64-bit
+        # Windows, causing GetProcessMemoryInfo to fail.
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        psapi = ctypes.WinDLL("psapi", use_last_error=True)
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi.GetProcessMemoryInfo.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(PROCESS_MEMORY_COUNTERS_EX),
+            wintypes.DWORD,
+        ]
+        psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+
+        process = kernel32.GetCurrentProcess()
+        ok = psapi.GetProcessMemoryInfo(
             process, ctypes.byref(counters), counters.cb
         )
         if not ok:
-            raise OSError("GetProcessMemoryInfo failed")
+            error = ctypes.get_last_error()
+            raise OSError(error, "GetProcessMemoryInfo failed")
         return {
             "rss_bytes": int(counters.WorkingSetSize),
             "peak_rss_bytes": int(counters.PeakWorkingSetSize),
