@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pebblelm"
-version = "0.4.0"
-description = "A tiny, CPU-first local language model targeting approximately 400 MB RAM."
+version = "0.5.0"
+description = "Okyanus’s CPU-first offline language-model project."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}

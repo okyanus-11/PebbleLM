@@ -6,6 +6,8 @@ import numpy as np
 from . import __version__
 from .bigram import BigramLanguageModel
 from .benchmark import benchmark_generation
+from .base_benchmark import benchmark_local_model
+from .instruction_data import prepare_instruction_data
 from .chat import run_chat
 from .config import ModelConfig
 from .corpus import load_corpus
@@ -32,6 +34,17 @@ def main(argv=None):
     chat_base.add_argument("--threads", type=int)
     chat_base.add_argument("--max-new-tokens", type=int, default=160)
     chat_base.add_argument("--temperature", type=float, default=0.7)
+    chat_base.add_argument("--knowledge-db", default="data/pebble-knowledge.sqlite3")
+    base_bench = sub.add_parser("benchmark-base", help="Benchmark offline GGUF speed and process memory")
+    base_bench.add_argument("--model", default=DEFAULT_MODEL_PATH)
+    base_bench.add_argument("--prompt", default="Explain what a CPU does.")
+    base_bench.add_argument("--tokens", type=int, default=64)
+    base_bench.add_argument("--warmup", type=int, default=8)
+    base_bench.add_argument("--context", type=int, default=512)
+    base_bench.add_argument("--threads", type=int)
+    prep_instructions = sub.add_parser("prepare-instructions", help="Prepare deduplicated JSONL instruction data")
+    prep_instructions.add_argument("--input", required=True)
+    prep_instructions.add_argument("--output", default="data/instructions.jsonl")
     init = sub.add_parser("init")
     init.add_argument("--output", default="models/pebble-tiny.npz")
     train = sub.add_parser("train", help="Train the compact statistical bigram baseline")
@@ -120,9 +133,31 @@ def main(argv=None):
     elif args.command == "chat-base":
         try:
             model = load_local_model(args.model, args.context, args.threads)
-            run_pretrained_chat(model, args.max_new_tokens, args.temperature)
+            run_pretrained_chat(model, args.max_new_tokens, args.temperature, knowledge_path=args.knowledge_db)
         except (FileNotFoundError, RuntimeError, ValueError) as exc:
             parser.error(str(exc))
+    elif args.command == "benchmark-base":
+        try:
+            model = load_local_model(args.model, args.context, args.threads)
+            metrics = benchmark_local_model(model, args.prompt, args.tokens, args.warmup)
+        except (FileNotFoundError, RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+        print("Generated tokens: {}".format(metrics["generated_tokens"]))
+        print("Elapsed: {:.3f} s".format(metrics["elapsed_seconds"]))
+        print("Speed: {:.2f} tokens/s".format(metrics["tokens_per_second"]))
+        for label, key in (("RSS before", "rss_before_bytes"), ("RSS after", "rss_after_bytes"),
+                           ("Peak RSS", "peak_rss_bytes")):
+            value = metrics[key]
+            print("{}: {}".format(label, "unavailable" if value is None else "{:.2f} MiB".format(value / 1024**2)))
+        print("Answer: {}".format(metrics["answer"]))
+    elif args.command == "prepare-instructions":
+        try:
+            metrics = prepare_instruction_data(args.input, args.output)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            parser.error(str(exc))
+        print("Conversations prepared: {}".format(metrics["conversations"]))
+        print("Skipped or duplicate: {}".format(metrics["skipped"]))
+        print("Output: {}".format(metrics["output"]))
     elif args.command == "prepare-corpus":
         try:
             text, stats = load_corpus(args.input)
