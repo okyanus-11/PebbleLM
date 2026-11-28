@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from . import __version__
 from .bigram import BigramLanguageModel
+from .chat import run_chat
 from .config import ModelConfig
 from .generation import generate
 from .model import TinyTransformer
@@ -52,6 +53,14 @@ def main(argv=None):
     full.add_argument("--grad-clip", type=float, default=1.0)
     full.add_argument("--seed", type=int, default=42)
     full.add_argument("--resume", action="store_true")
+    chat = sub.add_parser("chat", help="Start a local multi-turn Transformer chat")
+    chat.add_argument("--model", required=True)
+    chat.add_argument("--max-new-tokens", type=int, default=120)
+    chat.add_argument("--temperature", type=float, default=0.8)
+    chat.add_argument("--top-k", type=int, default=40)
+    chat.add_argument("--top-p", type=float, default=0.95)
+    chat.add_argument("--repetition-penalty", type=float, default=1.1)
+    chat.add_argument("--seed", type=int)
     gen = sub.add_parser("generate")
     gen.add_argument("--model", required=True)
     gen.add_argument("--prompt", required=True)
@@ -116,6 +125,14 @@ def main(argv=None):
         print(f"Checkpoint: {args.output}")
         print(f"Training loss: {metrics['training_loss']:.4f}")
         print(f"Validation loss: {metrics['validation_loss']:.4f}")
+    elif args.command == "chat":
+        with np.load(args.model, allow_pickle=False) as data:
+            model_type = str(data["model_type"].item()) if "model_type" in data.files else "transformer"
+        if model_type != "transformer":
+            parser.error("chat currently requires a Transformer checkpoint")
+        model = TinyTransformer.load(args.model)
+        run_chat(model, args.max_new_tokens, args.temperature, args.top_k,
+                 args.top_p, args.repetition_penalty, args.seed)
     elif args.command == "generate":
         tokenizer = ByteTokenizer()
         with np.load(args.model, allow_pickle=False) as data:
