@@ -193,8 +193,8 @@ def main(argv=None):
     elif args.command == "chat":
         with np.load(args.model, allow_pickle=False) as data:
             model_type = str(data["model_type"].item()) if "model_type" in data.files else "transformer"
-        if model_type != "transformer":
-            parser.error("chat currently requires a Transformer checkpoint")
+        if model_type not in ("transformer", "quantized_transformer"):
+            parser.error("chat requires a Transformer checkpoint")
         model = QuantizedTransformer.load(args.model) if model_type == "quantized_transformer" else TinyTransformer.load(args.model)
         run_chat(model, args.max_new_tokens, args.temperature, args.top_k,
                  args.top_p, args.repetition_penalty, args.seed)
