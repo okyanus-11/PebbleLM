@@ -108,6 +108,19 @@ Each derivative is checked against finite-difference numerical gradients. These 
 - Finite-difference test for an attention projection gradient.
 - Local checkpoint save/load and autoregressive generation.
 
+## Interactive local chat
+
+Start a multi-turn terminal conversation with a trained Transformer checkpoint:
+
+\`\`\`powershell
+python -m pebble chat --model models/pebble-transformer-full.npz
+\`\`\`
+
+Use `/reset` to clear the conversation context and `/exit` to quit. PebbleLM
+keeps recent complete turns within the model context window. This is a basic
+terminal interface, not a claim that a tiny model trained on the bundled smoke-test
+corpus will behave like a capable assistant.
+
 ## Roadmap
 - [x] Project foundation and byte tokenizer
 - [x] NumPy Transformer inference and checkpointing
@@ -117,7 +130,7 @@ Each derivative is checked against finite-difference numerical gradients. These 
 - [x] Full Transformer backpropagation and optimizer (experimental; local validation pending)
 - [ ] RAM/speed benchmarks
 - [ ] Quantized Transformer inference
-- [ ] Chat interface, CI, and expanded tests
+- [x] Basic multi-turn terminal chat interface\n- [ ] CI and expanded tests
 
 ## License
 MIT. See [LICENSE](LICENSE).
