@@ -1,8 +1,8 @@
 # PebbleLM
 
-A tiny, CPU-first, fully local language-model research project targeting **approximately 400 MB RAM**.
+A CPU-first offline assistant project targeting **approximately 400 MB RAM**, with a pretrained compact chat model and a native NumPy language-model research stack.
 
-> **Status: experimental.** PebbleLM includes statistical and neural bigram baselines, a NumPy decoder-only Transformer, full NumPy backpropagation, resumable training, deterministic evaluation, INT8 weight-only inference, and process-level benchmarks. It is a learning/research implementation, not a competitive general-purpose assistant.
+> **Status: early bootstrap.** PebbleLM has an optional pretrained offline chat backend alongside its own NumPy model, tokenizer, training, evaluation, and quantization code. The pretrained backend is an external starting point, not weights trained by PebbleLM. The 400 MB target remains unverified.
 
 ## Goals
 - Offline operation after setup; no API keys or cloud inference.
@@ -22,6 +22,25 @@ python -m venv .venv
 python -m pip install -e ".[dev]"
 python -m pebble info
 ```
+
+## Get an offline chat model
+
+The native 107k-parameter byte-level model is an educational experiment and does not produce useful conversation. To bootstrap real language capability, PebbleLM can use Hugging FaceTB SmolLM2-360M-Instruct in quantized GGUF format. The selected Q4_K_S file is approximately 260 MB. Its weights are pretrained externally; PebbleLM does not claim to have trained them.
+
+Install the optional CPU runtime and download the model (internet is needed only for this one-time setup):
+
+```powershell
+python -m pip install -e ".[runtime]"
+python -m pebble download-base
+```
+
+Then chat locally, even without an internet connection:
+
+```powershell
+python -m pebble chat-base
+```
+
+The backend explicitly disables GPU layers, memory-maps model weights, and defaults to a 512-token context. Model file size is not total process RAM; actual usage must be measured on the laptop. This is a compact assistant, not a frontier model, and it can make mistakes. The model is distributed under Apache-2.0; consult its model card for provenance and terms.
 
 ## Corpus preparation
 

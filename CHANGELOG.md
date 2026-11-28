@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Added an offline chat bootstrap using pretrained SmolLM2-360M-Instruct GGUF weights through an optional CPU-only llama.cpp runtime.
+- Added atomic one-time model download, multi-turn chat, and memory-conscious context defaults.
+- Documented external weight provenance and retained the native NumPy architecture/training stack separately.
+
 ## 0.2.0
 
 - Added full NumPy decoder-only Transformer training with Adam and resumable optimizer state.

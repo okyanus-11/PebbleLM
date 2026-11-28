@@ -17,12 +17,21 @@ from .neural import NeuralBigram, train_neural_bigram
 from .transformer_training import train_transformer_head, train_transformer
 from .tokenizer import ByteTokenizer
 from .training import train_file
+from .local_runtime import download_base_model, load_local_model, run_pretrained_chat
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pebble", description="Tiny local language model tools")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("info")
+    download_base = sub.add_parser("download-base", help="Download the pretrained offline chat model")
+    download_base.add_argument("--output", default="models/SmolLM2-360M-Instruct-Q4_K_S.gguf")
+    chat_base = sub.add_parser("chat-base", help="Chat with the pretrained model offline")
+    chat_base.add_argument("--model", default="models/SmolLM2-360M-Instruct-Q4_K_S.gguf")
+    chat_base.add_argument("--context", type=int, default=512)
+    chat_base.add_argument("--threads", type=int)
+    chat_base.add_argument("--max-new-tokens", type=int, default=160)
+    chat_base.add_argument("--temperature", type=float, default=0.7)
     init = sub.add_parser("init")
     init.add_argument("--output", default="models/pebble-tiny.npz")
     train = sub.add_parser("train", help="Train the compact statistical bigram baseline")
@@ -101,7 +110,20 @@ def main(argv=None):
     gen.add_argument("--seed", type=int)
     args = parser.parse_args(argv)
 
-    if args.command == "prepare-corpus":
+    if args.command == "download-base":
+        try:
+            path = download_base_model(args.output)
+        except Exception as exc:
+            parser.error(str(exc))
+        print(f"Base model ready: {path} ({path.stat().st_size / 1_000_000:.1f} MB)")
+        print("These are externally pretrained SmolLM2 weights, not weights trained by PebbleLM.")
+    elif args.command == "chat-base":
+        try:
+            model = load_local_model(args.model, args.context, args.threads)
+            run_pretrained_chat(model, args.max_new_tokens, args.temperature)
+        except (FileNotFoundError, RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+    elif args.command == "prepare-corpus":
         try:
             text, stats = load_corpus(args.input)
         except (FileNotFoundError, ValueError) as exc:
