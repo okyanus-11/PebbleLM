@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from . import __version__
 from .bigram import BigramLanguageModel
+from .benchmark import benchmark_generation
 from .chat import run_chat
 from .config import ModelConfig
 from .generation import generate
@@ -53,6 +54,12 @@ def main(argv=None):
     full.add_argument("--grad-clip", type=float, default=1.0)
     full.add_argument("--seed", type=int, default=42)
     full.add_argument("--resume", action="store_true")
+    bench = sub.add_parser("benchmark", help="Measure local Transformer generation speed and process memory")
+    bench.add_argument("--model", required=True)
+    bench.add_argument("--prompt", default="Hello")
+    bench.add_argument("--tokens", type=int, default=64)
+    bench.add_argument("--warmup", type=int, default=2)
+    bench.add_argument("--seed", type=int, default=123)
     chat = sub.add_parser("chat", help="Start a local multi-turn Transformer chat")
     chat.add_argument("--model", required=True)
     chat.add_argument("--max-new-tokens", type=int, default=120)
@@ -125,6 +132,29 @@ def main(argv=None):
         print(f"Checkpoint: {args.output}")
         print(f"Training loss: {metrics['training_loss']:.4f}")
         print(f"Validation loss: {metrics['validation_loss']:.4f}")
+    elif args.command == "benchmark":
+        with np.load(args.model, allow_pickle=False) as data:
+            model_type = str(data["model_type"].item()) if "model_type" in data.files else "transformer"
+        if model_type != "transformer":
+            parser.error("benchmark currently requires a Transformer checkpoint")
+        model = TinyTransformer.load(args.model)
+        prompt_ids = ByteTokenizer().encode(args.prompt, add_bos=True)
+        try:
+            metrics = benchmark_generation(model, prompt_ids, args.tokens,
+                                           args.warmup, args.seed)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"Generated tokens: {metrics['generated_tokens']}")
+        print(f"Elapsed: {metrics['elapsed_seconds']:.3f} s")
+        print(f"Speed: {metrics['tokens_per_second']:.2f} tokens/s")
+        for label, key in (("RSS before", "rss_before_bytes"),
+                           ("RSS after", "rss_after_bytes"),
+                           ("Peak RSS", "peak_rss_bytes"),
+                           ("Peak delta", "peak_delta_bytes"),
+                           ("Private bytes", "private_bytes")):
+            value = metrics[key]
+            print(f"{label}: {'unavailable' if value is None else f'{value / 1024**2:.2f} MiB'}")
+        print("Memory figures include the Python process and loaded NumPy runtime.")
     elif args.command == "chat":
         with np.load(args.model, allow_pickle=False) as data:
             model_type = str(data["model_type"].item()) if "model_type" in data.files else "transformer"

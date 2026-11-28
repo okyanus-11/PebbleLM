@@ -106,7 +106,20 @@ Each derivative is checked against finite-difference numerical gradients. These 
 - Adam optimizer and resumable neural-baseline checkpoints.
 - Full NumPy Transformer backpropagation, Adam, global gradient clipping, and resumable optimizer checkpoints.
 - Finite-difference test for an attention projection gradient.
-- Local checkpoint save/load, UTF-8-constrained autoregressive generation, and autoregressive sampling controls.
+- Local checkpoint save/load, UTF-8-constrained autoregressive generation, autoregressive sampling controls, and a process-level inference benchmark.
+
+## Inference benchmark
+
+Measure autoregressive CPU speed and process memory for a Transformer checkpoint:
+
+```powershell
+python -m pebble benchmark --model models/pebble-transformer-full.npz --prompt "Hello" --tokens 64
+```
+
+The command performs a short greedy warm-up, times generation, and reports
+current/peak process resident memory (plus private bytes on Windows). These
+measurements include Python and NumPy overhead, not just model weights. Results
+vary with context length, machine load, and operating system.
 
 ## Interactive local chat
 
@@ -128,7 +141,7 @@ corpus will behave like a capable assistant.
 - [x] Resume neural baseline training with optimizer state
 - [x] Cross-entropy, RMSNorm, softmax, and GELU gradient primitives
 - [x] Full Transformer backpropagation and optimizer (experimental; local validation pending)
-- [ ] RAM/speed benchmarks
+- [x] Initial RAM/speed benchmark command (process RSS and tokens/second)
 - [ ] Quantized Transformer inference
 - [x] Basic multi-turn terminal chat interface\n- [ ] CI and expanded tests
 
