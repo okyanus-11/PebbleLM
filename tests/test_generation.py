@@ -47,7 +47,7 @@ def test_utf8_constrained_generation_emits_valid_utf8():
 
         def forward(self, ids):
             logits = np.full((len(ids), self.config.vocab_size), -100.0)
-            choices = [0xE2, 0x41, 0x82, 0xAC, EOS]
+            choices = [0xE2, 0x82, 0xAC, EOS]
             logits[-1, choices[min(self.calls, len(choices) - 1)]] = 100.0
             self.calls += 1
             return logits

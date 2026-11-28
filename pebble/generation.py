@@ -55,7 +55,7 @@ def generate(model: TinyTransformer, prompt_ids, max_new_tokens=40,
             allowed = _utf8_allowed_tokens(result)
             disallowed = np.ones(256, dtype=bool)
             disallowed[allowed] = False
-            logits[:256][disallowed] = -np.inf
+            logits[np.flatnonzero(disallowed)] = -np.inf
 
             # EOS may only end a complete UTF-8 stream.
             raw_bytes = bytes(token for token in result if 0 <= token <= 255)
