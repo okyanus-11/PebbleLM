@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- Added persistent private SQLite memory and local document retrieval to offline chat.
+- Added instruction-data normalization and deduplication for locally saved conversations.
+- Added CPU LoRA adapter training and a local adapter chat mode.
+- Added direct benchmark reporting for the quantized GGUF model.
+- Set project code copyright to Okyanus while preserving third-party model provenance and license obligations.
+
+
 ## 0.4.0
 
 - Replaced the default 360M SmolLM2 bootstrap with Qwen2.5-1.5B-Instruct Q4_K_S (about 940 MB on disk).

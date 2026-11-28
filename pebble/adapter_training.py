@@ -44,7 +44,7 @@ def train_adapter(data_path, output_path="models/pebble-adapter",
         raise RuntimeError("Install CPU fine-tuning dependencies with: python -m pip install -e \".[finetune]\"") from exc
 
     torch.set_num_threads(threads)
-    tokenizer = AutoTokenizer.from_pretrained(base_model, use_fast=True)
+    tokenizer = AutoTokenizer.from_pretrained(base_model, use_fast=True, local_files_only=True)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
@@ -190,7 +190,7 @@ def load_adapter_model(adapter_path, base_model="Qwen/Qwen2.5-1.5B-Instruct"):
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     base = AutoModelForCausalLM.from_pretrained(
-        base_model, torch_dtype=torch.float32, low_cpu_mem_usage=True)
+        base_model, torch_dtype=torch.float32, low_cpu_mem_usage=True, local_files_only=True)
     base.to("cpu")
     model = PeftModel.from_pretrained(base, str(path))
     model.eval()

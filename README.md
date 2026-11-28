@@ -42,6 +42,40 @@ python -m pebble chat-base
 
 The backend explicitly disables GPU layers, memory-maps model weights, uses the ChatML format, and defaults to a 512-token context. Model file size is not total process RAM; actual usage must be measured on the laptop. This is a compact assistant, not a frontier model, and it can make mistakes. The model weights are pretrained externally and are not trained by PebbleLM. Qwen2.5-1.5B-Instruct is distributed under Apache-2.0; consult the model card and quantization repository for provenance and terms.
 
+
+## Pebble's private memory and knowledge
+
+The offline chat now has a private SQLite store. Use these commands inside chat:
+
+- /remember <fact> — save a personal memory.
+- /recall <query> — search memories and indexed documents.
+- /learn <file-or-folder> — index local UTF-8 text, Markdown, reStructuredText, or log files.
+- /forget <memory-id> — delete one personal memory.
+- /knowledge — show memory and document-index counts.
+
+Relevant local matches are retrieved into the prompt. This is retrieval, not training. The database defaults to data/pebble-knowledge.sqlite3 and stays on your computer.
+
+## Train your own Pebble adapter
+
+1. Save useful conversations in chat with /save.
+2. Review and curate them. Do not train on private information or material you do not have permission to use.
+3. Normalize the data: python -m pebble prepare-instructions --input data/chat-history.json --output data/instructions.jsonl
+4. Install optional CPU training dependencies: python -m pip install -e ".[finetune]"
+5. Train a personal LoRA adapter: python -m pebble train-adapter --data data/instructions.jsonl --output models/pebble-adapter --epochs 1
+6. Chat using that adapter: python -m pebble chat-adapter --adapter models/pebble-adapter
+
+The 1.5B Hugging Face base checkpoint is downloaded for training and cached locally. Adapter chat uses that cached checkpoint in float32 on CPU, so it needs substantially more RAM than the 940 MB GGUF chat mode and may be slow. The adapter is the part trained by this project; the Qwen base weights remain third-party weights under their own license.
+
+## Measure the actual GGUF runtime
+
+Run: python -m pebble benchmark-base --tokens 64
+
+This reports generation speed and process memory where the operating system exposes it. Model file size is not the same as runtime RAM.
+
+## Project ownership and provenance
+
+PebbleLM's original application code, private memory system, instruction pipeline, and any LoRA adapters trained from the owner's data are maintained as Okyanus's project. The currently selected Qwen2.5-1.5B base model was pretrained by its original authors. Its identity, license, and required notices must remain intact; changing the repository owner or copyright line does not make those pretrained weights original work.
+
 ## Corpus preparation
 
 PebbleLM accepts a UTF-8 text file or a directory. Directory loading recursively includes `.txt`, `.md`, `.rst`, `.text`, and `.log` files in deterministic order. Exact duplicates and empty documents are skipped.
