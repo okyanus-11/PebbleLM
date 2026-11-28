@@ -57,7 +57,7 @@ def main(argv=None):
     full.add_argument("--n-heads", type=int, default=4)
     full.add_argument("--n-layers", type=int, default=2)
     full.add_argument("--d-ff", type=int, default=128)
-    full.add_argument("--max-seq-len", type=int, default=128)
+    full.add_argument("--max-seq-len", type=int)
     full.add_argument("--learning-rate", type=float, default=0.0003)
     full.add_argument("--grad-clip", type=float, default=1.0)
     full.add_argument("--seed", type=int, default=42)
@@ -176,7 +176,7 @@ def main(argv=None):
             config=ModelConfig(
                 d_model=args.d_model, n_heads=args.n_heads,
                 n_layers=args.n_layers, d_ff=args.d_ff,
-                max_seq_len=args.max_seq_len, seed=args.seed,
+                max_seq_len=(args.max_seq_len if args.max_seq_len is not None else max(128, args.sequence_length)),\n                seed=args.seed,
             ),
         )
         print("Trained all Transformer parameters: embeddings, attention, MLP, and vocabulary head.")
