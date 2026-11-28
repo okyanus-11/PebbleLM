@@ -23,8 +23,9 @@ def evaluate_model(model, text, sequence_length=None):
     total_loss = 0.0
     total_tokens = 0
     for start in range(0, len(tokens) - 1, length):
-        inputs = tokens[start:start + length]
-        targets = tokens[start + 1:start + len(inputs) + 1]
+        end = min(start + length, len(tokens) - 1)
+        inputs = tokens[start:end]
+        targets = tokens[start + 1:end + 1]
         if not len(targets):
             continue
         logits = np.asarray(model.forward(inputs), dtype=np.float64)
