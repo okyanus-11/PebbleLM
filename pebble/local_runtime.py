@@ -56,7 +56,7 @@ def download_base_model(destination=DEFAULT_MODEL_PATH, progress=True):
     return target
 
 
-def load_local_model(model_path, context_size=512, threads=None):
+def load_local_model(model_path, context_size=4096, threads=None):
     """Load the GGUF model with CPU-only llama.cpp inference."""
     path = Path(model_path)
     if not path.is_file():
@@ -77,6 +77,47 @@ def load_local_model(model_path, context_size=512, threads=None):
         n_threads_batch=count, n_batch=64, n_ubatch=64,
         n_gpu_layers=0, use_mmap=True, use_mlock=False, verbose=False,
     )
+
+
+
+_CONTEXT_SAFETY_MARGIN = 96
+
+
+def _estimate_message_tokens(model, messages):
+    """Estimate role-tagged prompt tokens; chat-template overhead is approximate."""
+    rendered = "\n".join(
+        "<|{}|>\n{}".format(item.get("role", "user"), item.get("content", ""))
+        for item in messages
+    )
+    tokenizer = getattr(model, "tokenize", None)
+    if callable(tokenizer):
+        try:
+            return len(tokenizer(rendered.encode("utf-8"), add_bos=True, special=True))
+        except TypeError:
+            return len(tokenizer(rendered.encode("utf-8")))
+    return max(1, (len(rendered.encode("utf-8")) + 2) // 3)
+
+
+def _fit_messages_to_context(model, messages, context_limit, max_new_tokens):
+    """Trim oldest complete turns while preserving system instructions and latest input."""
+    budget = context_limit - max_new_tokens - _CONTEXT_SAFETY_MARGIN
+    if budget < 1:
+        raise ValueError(
+            "Context window ({}) is too small for {} reply tokens and the safety margin. "
+            "Increase --context or lower --max-new-tokens.".format(context_limit, max_new_tokens)
+        )
+    systems = [item for item in messages if item.get("role") == "system"]
+    turns = [item for item in messages if item.get("role") != "system"]
+    fitted = [*systems, *turns]
+    while len(turns) > 1 and _estimate_message_tokens(model, fitted) > budget:
+        del turns[:2]
+        fitted = [*systems, *turns]
+    if _estimate_message_tokens(model, fitted) > budget:
+        raise ValueError(
+            "Your latest message is too large for the {}-token context window. "
+            "Shorten it or increase --context.".format(context_limit)
+        )
+    return fitted
 
 
 def save_chat(messages, destination="data/chat-history.json"):
@@ -127,6 +168,7 @@ def run_pretrained_chat(model, max_new_tokens=160, temperature=0.7,
         )
     }
     messages = [system_message]
+    context_limit = int(model.n_ctx()) if callable(getattr(model, "n_ctx", None)) else 4096
     knowledge = KnowledgeStore(knowledge_path)
     output_fn("PebbleLM offline chat. /help for commands; /exit quits.")
     while True:
@@ -142,7 +184,11 @@ def run_pretrained_chat(model, max_new_tokens=160, temperature=0.7,
             output_fn("Session ended.")
             break
         if command == "/help":
-            output_fn("Commands: /help, /reset, /save [file], /load <file>, /remember <text>, /recall <query>, /learn <path>, /forget <id>, /knowledge, /exit")
+            output_fn("Commands: /help, /context, /reset, /save [file], /load <file>, /remember <text>, /recall <query>, /learn <path>, /forget <id>, /knowledge, /exit")
+            continue
+        if command == "/context":
+            used = _estimate_message_tokens(model, messages)
+            output_fn("Context: approximately {:,}/{:,} tokens used; {} tokens reserved for the reply.".format(used, context_limit, max_new_tokens))
             continue
         if command.startswith("/remember "):
             value = message.strip()[10:].strip()
