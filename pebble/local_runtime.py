@@ -6,6 +6,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 from .knowledge import KnowledgeStore
+from .identity import deterministic_identity_reply
 
 MODEL_REPOSITORY = "bartowski/Qwen2.5-1.5B-Instruct-GGUF"
 UPSTREAM_MODEL_FILENAME = "Qwen2.5-1.5B-Instruct-Q4_K_S.gguf"
@@ -180,6 +181,12 @@ def run_pretrained_chat(model, max_new_tokens=160, temperature=0.7,
         if not message.strip():
             continue
         command = message.strip().lower()
+        trusted_reply = deterministic_identity_reply(message)
+        if trusted_reply is not None:
+            output_fn("Pebble: " + trusted_reply)
+            messages.append({"role": "user", "content": message})
+            messages.append({"role": "assistant", "content": trusted_reply})
+            continue
         if command in {"/exit", "/quit"}:
             output_fn("Session ended.")
             break
