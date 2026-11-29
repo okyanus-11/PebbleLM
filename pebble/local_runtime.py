@@ -271,7 +271,5 @@ def run_pretrained_chat(model, max_new_tokens=160, temperature=0.7,
             raise
         output_fn("Pebble: " + answer)
         messages.append({"role": "assistant", "content": answer})
-        while len(messages) > 9:
-            del messages[1:3]
     knowledge.close()
     return messages
