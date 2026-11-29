@@ -84,6 +84,17 @@ models/pebble1.0.gguf
 python -m pebble chat-base
 ```
 
+Pebble starts with a **4,096-token context window** by default. The runtime automatically removes the oldest conversation turns when space is needed, while keeping the system instructions and your latest message. Check usage inside chat with `/context`.
+
+To adjust the trade-off between conversation length and memory use:
+
+```powershell
+python -m pebble chat-base --context 2048
+python -m pebble chat-base --context 8192 --max-new-tokens 256
+```
+
+A larger context can use more RAM (especially for the KV cache). The `/context` figure is an estimate because the model adds chat-template tokens internally.
+
 That's it. Once the model is downloaded, chat runs locally and does not need an internet connection. 🪨
 
 ---
