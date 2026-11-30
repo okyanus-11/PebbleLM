@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "README.md"
+      - "huggingface/**"
       - "LICENSE"
       - "THIRD_PARTY_NOTICES.md"
       - "CHANGELOG.md"
@@ -37,13 +37,26 @@ jobs:
       - name: Prepare model-repository files
         run: |
           mkdir hf-export
-          cp README.md hf-export/README.md
+          cp huggingface/README.md hf-export/README.md
           cp THIRD_PARTY_NOTICES.md hf-export/THIRD_PARTY_NOTICES.md
-          if [ -f LICENSE ]; then cp LICENSE hf-export/LICENSE; fi
-          if [ -f CHANGELOG.md ]; then cp CHANGELOG.md hf-export/CHANGELOG.md; fi
+          cp LICENSE hf-export/LICENSE-PebbleLM
+          cp CHANGELOG.md hf-export/CHANGELOG.md
+          curl --fail --location --silent --show-error \
+            "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/LICENSE" \
+            --output hf-export/LICENSE
 
-      - name: Publish documentation to Hugging Face
+      - name: Verify Hugging Face token is available
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          hf upload okyanus-11/PebbleLM hf-export . --token "$HF_TOKEN" --commit-message "Sync project documentation from GitHub"
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN is empty. Check the repository Actions secret."
+            exit 1
+          fi
+          echo "HF_TOKEN is present (value hidden)."
+
+      - name: Publish model card and notices to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          hf upload okyanus-11/PebbleLM hf-export . --token "$HF_TOKEN" --commit-message "Polish PebbleLM model card and licensing"
