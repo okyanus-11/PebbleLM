@@ -44,6 +44,6 @@ jobs:
 
       - name: Publish documentation to Hugging Face
         env:
-          HF_TOKEN: ${{ secrets.GithubAccessForPebbleLM }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           hf upload okyanus-11/PebbleLM hf-export . --token "$HF_TOKEN" --commit-message "Sync project documentation from GitHub"
