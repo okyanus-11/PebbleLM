@@ -81,7 +81,8 @@ def test_learn_path_rejects_symbolic_link(tmp_path):
         pytest.skip("Symbolic links are unavailable on this platform.")
     store = KnowledgeStore(tmp_path / "knowledge.sqlite3")
 
-    with pytest.raises(ValueError, match="Symbolic links are not indexed"):\n        store.learn_path(link)
+    with pytest.raises(ValueError, match="Symbolic links are not indexed"):
+        store.learn_path(link)
     store.close()
 
 
