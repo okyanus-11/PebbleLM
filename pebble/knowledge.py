@@ -92,7 +92,7 @@ class KnowledgeStore:
         """Reject links, secret material, generated folders and oversized documents."""
         if file.is_symlink() or file.suffix.lower() not in SUPPORTED:
             return False
-        if any(part in IGNORED_DIRS for part in file.parts):
+        if any(part.lower() in IGNORED_DIRS for part in file.parts):
             return False
         name = file.name.lower()
         if name in SENSITIVE_NAMES or name.startswith(".env."):
@@ -116,7 +116,7 @@ class KnowledgeStore:
         for current, directories, filenames in os.walk(path, followlinks=False):
             directories[:] = [
                 name for name in directories
-                if name not in IGNORED_DIRS and not (Path(current) / name).is_symlink()
+                if name.lower() not in IGNORED_DIRS and not (Path(current) / name).is_symlink()
             ]
             for filename in sorted(filenames):
                 candidate = Path(current) / filename
