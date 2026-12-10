@@ -19,7 +19,7 @@ SENSITIVE_NAMES = {
 SENSITIVE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".crt", ".cer", ".der"}
 MAX_DOCUMENT_BYTES = 1_000_000
 MAX_DOCUMENT_FILES = 1_000
-WORDS = re.compile(r"[\\w'-]{2,}", re.UNICODE)
+WORDS = re.compile(r"[\w'-]{2,}", re.UNICODE)
 
 
 class KnowledgeStore:
@@ -65,8 +65,8 @@ class KnowledgeStore:
     def add_text(self, content, source="manual text", chunk_chars=1000, overlap=120):
         if chunk_chars < 200 or overlap < 0 or overlap >= chunk_chars:
             raise ValueError("Invalid chunk size or overlap.")
-        text = str(content).replace("\\r\\n", "\\n").replace("\\r", "\\n").strip()
-        paragraphs = [p.strip() for p in re.split(r"\\n\\s*\\n", text) if p.strip()]
+        text = str(content).replace("\r\n", "\n").replace("\r", "\n").strip()
+        paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
         chunks, current = [], ""
         for paragraph in paragraphs:
             while len(paragraph) > chunk_chars:
@@ -75,7 +75,7 @@ class KnowledgeStore:
                     current = ""
                 chunks.append(paragraph[:chunk_chars])
                 paragraph = paragraph[chunk_chars-overlap:]
-            candidate = (current + "\\n\\n" + paragraph).strip() if current else paragraph
+            candidate = (current + "\n\n" + paragraph).strip() if current else paragraph
             if current and len(candidate) > chunk_chars:
                 chunks.append(current)
                 current = paragraph
@@ -114,10 +114,10 @@ class KnowledgeStore:
 
         emitted = 0
         for current, directories, filenames in os.walk(path, followlinks=False):
-            directories[:] = [
+            directories[:] = sorted(
                 name for name in directories
                 if name.lower() not in IGNORED_DIRS and not (Path(current) / name).is_symlink()
-            ]
+            )
             for filename in sorted(filenames):
                 candidate = Path(current) / filename
                 if not cls._is_indexable_file(candidate):
@@ -140,7 +140,7 @@ class KnowledgeStore:
                 content = file.read_text(encoding="utf-8-sig")
             except UnicodeDecodeError as exc:
                 raise ValueError(f"{file} is not valid UTF-8 text.") from exc
-            except OSError as exc:
+            except OSError:
                 # Files can disappear or become unreadable during a directory scan.
                 continue
             count += self.add_text(content, str(file))
@@ -151,15 +151,16 @@ class KnowledgeStore:
         if not words:
             return []
         expression = " OR ".join('"' + word.replace('"', '""') + '"' for word in words)
+        safe_limit = max(0, min(int(limit), 100))
         try:
             rows = self.db.execute("""SELECT i.id,i.kind,i.source,i.content,i.created_at
                 FROM items_fts JOIN items i ON i.id=items_fts.rowid
                 WHERE items_fts MATCH ? ORDER BY bm25(items_fts) LIMIT ?""",
-                (expression, max(0, min(int(limit), 100)))).fetchall()
+                (expression, safe_limit)).fetchall()
         except sqlite3.OperationalError:
             rows = self.db.execute("""SELECT id,kind,source,content,created_at
                 FROM items WHERE content LIKE ? ORDER BY id DESC LIMIT ?""",
-                ("%" + words[0] + "%", max(0, min(int(limit), 100)))).fetchall()
+                ("%" + words[0] + "%", safe_limit)).fetchall()
         return [{"id":r[0],"kind":r[1],"source":r[2],"content":r[3],"created_at":r[4]}
                 for r in rows]
 
@@ -169,15 +170,14 @@ class KnowledgeStore:
         results = self.search(query, limit)
         blocks, used = [], 0
         for item in results:
-            separator = "\\n\\n" if blocks else ""
-            block = f"[{item['kind']} #{item['id']} | {item['source']}]\\n{item['content']}"
+            separator = "\n\n" if blocks else ""
+            block = f"[{item['kind']} #{item['id']} | {item['source']}]\n{item['content']}"
             available = max_chars - used - len(separator)
             if available <= 0:
                 break
             if len(block) > available:
                 if available > 100:
                     blocks.append(separator + block[:available])
-                    used = max_chars
                 break
             blocks.append(separator + block)
             used += len(separator) + len(block)
