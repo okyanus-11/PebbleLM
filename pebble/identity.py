@@ -58,6 +58,20 @@ def deterministic_identity_reply(user_text: str) -> str | None:
             "different limits: this Ollama profile is configured for 4,096."
         )
 
+    asks_training_method = any(term in text for term in (
+        "finetune", "finetuned", "fine-tuned", "fine tuning", "finetuning",
+        "trainedfromscratch", "trainedbyokyanus", "didyoutrain",
+        "howwereyoutrained", "trainingprocess",
+    ))
+    if asks_training_method:
+        return (
+            "The published Pebble 1.0 GGUF is not a model trained from scratch or fine-tuned "
+            "by PebbleLM. It is a Q4_K_S GGUF quantization of the already instruction-tuned "
+            "Qwen2.5-1.5B-Instruct checkpoint, distributed upstream by bartowski. Qwen's "
+            "instruction tuning belongs to the upstream Qwen model, not to Okyanus-11."
+        )
+
+
     asks_dataset = any(term in text for term in (
         "trainingdataset", "trainingdatasets", "dataset", "datasets",
         "trainingcorpus", "corpusused", "whatwereyoutrainedon",
@@ -85,19 +99,6 @@ def deterministic_identity_reply(user_text: str) -> str | None:
             "PEFT, and Accelerate. These optional tools did not train the published Pebble 1.0 "
             "GGUF. I have no evidence that TensorFlow, PaddlePaddle, or ONNX are used by this "
             "published model or its configured runtime."
-        )
-
-    asks_training_method = any(term in text for term in (
-        "finetune", "finetuned", "fine-tuned", "fine tuning", "finetuning",
-        "trainedfromscratch", "trainedbyokyanus", "didyoutrain",
-        "howwereyoutrained", "trainingprocess",
-    ))
-    if asks_training_method:
-        return (
-            "The published Pebble 1.0 GGUF is not a model trained from scratch or fine-tuned "
-            "by PebbleLM. It is a Q4_K_S GGUF quantization of the already instruction-tuned "
-            "Qwen2.5-1.5B-Instruct checkpoint, distributed upstream by bartowski. Qwen's "
-            "instruction tuning belongs to the upstream Qwen model, not to Okyanus-11."
         )
 
     asks_model_identity = any(term in text for term in (
