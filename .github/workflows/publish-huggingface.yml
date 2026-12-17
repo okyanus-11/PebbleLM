@@ -48,22 +48,22 @@ jobs:
 
       - name: Verify Hugging Face token is available
         env:
-          HF_TOKEN: ${{ secrets.GithubAccessForPebbleLM }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
-            echo "::error::GithubAccessForPebbleLM secret is empty. Check the repository Actions secret."
+            echo "::error::HF_TOKEN secret is empty. Check the repository Actions secret."
             exit 1
           fi
           echo "Hugging Face token is present (value hidden)."
 
       - name: Publish model card and notices to Hugging Face
         env:
-          HF_TOKEN: ${{ secrets.GithubAccessForPebbleLM }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           hf upload okyanus-11/PebbleLM hf-export . --token "$HF_TOKEN" --commit-message "Sync PebbleLM model card, notices, and licensing"
 
       - name: Publish Ollama runtime configuration
         env:
-          HF_TOKEN: ${{ secrets.GithubAccessForPebbleLM }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python scripts/publish_ollama_hf_config.py
