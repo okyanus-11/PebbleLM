@@ -264,6 +264,23 @@ Reports include generation speed and process-memory measurements where supported
 
 ---
 
+
+
+### External evaluation: WeightForge
+
+PebbleLM's first external ARC-Challenge evaluation completed on December 21, 2026.
+
+| Benchmark | Accuracy | Samples | Settings fingerprint |
+|---|---:|---:|---|
+| ARC-Challenge | **44.5%** | 1,172 | `1e30d145c9f14e1c` |
+
+- **Evaluation platform:** WeightForge
+- **Hardware:** NVIDIA RTX PRO 4000 Blackwell
+- **Reasoning control:** None
+- **Full report:** [View the WeightForge evaluation](https://weightforge.ai/r/j5k-esygwxuiWzaojIoCcQ)
+
+This is an initial external result, not a comparison against the upstream Qwen2.5-1.5B-Instruct model. A controlled base-model comparison is pending. See [BENCHMARKS.md](BENCHMARKS.md) for details and planned evaluations.
+
 ## 🧱 Architecture
 
 The native research model is a decoder-only Transformer implemented in NumPy.
