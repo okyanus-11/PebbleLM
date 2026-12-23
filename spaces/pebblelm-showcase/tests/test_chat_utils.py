@@ -34,6 +34,34 @@ class BuildMessagesTests(unittest.TestCase):
             ],
         )
 
+    def test_accepts_gradio6_structured_text_content(self):
+        result = build_messages(
+            [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": "  Hi from Gradio 6  "},
+                        {"type": "image", "image": "ignored"},
+                    ],
+                },
+                {
+                    "role": "assistant",
+                    "content": [{"type": "text", "text": "Hello back"}],
+                },
+            ],
+            "Next",
+            "system",
+        )
+        self.assertEqual(
+            result,
+            [
+                {"role": "system", "content": "system"},
+                {"role": "user", "content": "Hi from Gradio 6"},
+                {"role": "assistant", "content": "Hello back"},
+                {"role": "user", "content": "Next"},
+            ],
+        )
+
     def test_bounds_history_and_message_lengths(self):
         history = [
             {"role": "user", "content": f"message-{index}"}
