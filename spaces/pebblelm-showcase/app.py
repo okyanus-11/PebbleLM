@@ -1,99 +1,84 @@
-"""Browser playground for Pebble 1.0."""
+"""ZeroGPU browser playground for Pebble 1.0."""
 
-# Import spaces before any library that could initialize CUDA. This Space uses
-# CPU inference; the hidden marker is only present to satisfy ZeroGPU's
-# requirement that a Gradio Space register at least one @spaces.GPU handler.
+# Must be imported before torch / transformers so ZeroGPU can patch CUDA.
 import spaces
 
-import os
-from typing import Any, Iterator
-
+import torch
 import gradio as gr
-from huggingface_hub import hf_hub_download
-from llama_cpp import Llama
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from chat_utils import build_messages
 
 
-MODEL_REPO_ID = "okyanus-11/PebbleLM"
-MODEL_FILENAME = "pebble1.0.gguf"
-MODEL_CONTEXT = 4096
-MODEL_THREADS = max(1, min(4, os.cpu_count() or 2))
+# The public PebbleLM repository currently distributes a GGUF quantization.
+# Transformers cannot load that GGUF directly, so this demo uses the matching
+# upstream Transformers checkpoint and labels that distinction in the UI.
+MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 
 SYSTEM_PROMPT = """You are Pebble, the assistant identity used by the PebbleLM project,
 maintained by Okyanus-11. Be helpful, clear, honest, and concise.
 
-Be transparent about your identity and model provenance. Pebble 1.0 is a Q4_K_S
-GGUF distribution of Qwen2.5-1.5B-Instruct. It was not trained from scratch or
-fine-tuned by Okyanus-11. Do not claim to be a different company's model, a
-frontier model, or an independently trained model. If asked about provenance,
-explain it accurately.
+Be transparent about your identity and model provenance. The published Pebble
+1.0 file is a Q4_K_S GGUF distribution of Qwen2.5-1.5B-Instruct. It was not
+trained from scratch or fine-tuned by Okyanus-11. Do not claim to be a different
+company's model, a frontier model, or an independently trained model. If asked
+about provenance, explain it accurately.
 
 You are a compact model. If you are uncertain, say so rather than inventing
 facts. Do not claim to have internet access or live information."""
 
 
-def load_model() -> Llama:
-    """Download the published GGUF and initialize the CPU inference runtime."""
-    model_path = hf_hub_download(
-        repo_id=MODEL_REPO_ID,
-        filename=MODEL_FILENAME,
-    )
-    print(f"Loading {MODEL_REPO_ID}/{MODEL_FILENAME} from {model_path}")
-    return Llama(
-        model_path=model_path,
-        n_ctx=MODEL_CONTEXT,
-        n_threads=MODEL_THREADS,
-        n_batch=256,
-        n_gpu_layers=0,
-        use_mmap=True,
-        chat_format="chatml",
-        verbose=False,
-    )
+# ZeroGPU requires eager module-scope loading and placement on the literal
+# "cuda" device. The runtime packs the weights and streams them into the
+# allocated GPU worker when respond() is called.
+TOKENIZER = AutoTokenizer.from_pretrained(MODEL_ID)
+MODEL = AutoModelForCausalLM.from_pretrained(
+    MODEL_ID,
+    torch_dtype=torch.bfloat16,
+    attn_implementation="sdpa",
+).to("cuda").eval()
 
 
-# Load once during Space startup, not on every visitor request.
-MODEL = load_model()
-
-
+@spaces.GPU(duration=60)
 def respond(
     message: str,
-    history: list[dict[str, Any]],
+    history: list[dict],
     temperature: float = 0.7,
     max_new_tokens: float = 256,
-) -> Iterator[str]:
-    """Stream a response from Pebble 1.0 using the published GGUF weights."""
+) -> str:
+    """Generate a reply with Pebble's upstream Qwen2.5-1.5B-Instruct weights."""
     messages = build_messages(history, message, SYSTEM_PROMPT)
+    inputs = TOKENIZER.apply_chat_template(
+        messages,
+        tokenize=True,
+        add_generation_prompt=True,
+        return_tensors="pt",
+        return_dict=True,
+    )
+    input_ids = inputs["input_ids"].to("cuda")
+    attention_mask = inputs["attention_mask"].to("cuda")
+
     token_limit = max(64, min(512, int(max_new_tokens)))
     temperature = max(0.1, min(1.5, float(temperature)))
 
-    try:
-        stream = MODEL.create_chat_completion(
-            messages=messages,
+    with torch.inference_mode():
+        output = MODEL.generate(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            max_new_tokens=token_limit,
+            do_sample=True,
             temperature=temperature,
             top_p=0.9,
-            repeat_penalty=1.1,
-            max_tokens=token_limit,
-            stream=True,
+            repetition_penalty=1.1,
+            pad_token_id=TOKENIZER.pad_token_id or TOKENIZER.eos_token_id,
+            eos_token_id=TOKENIZER.eos_token_id,
         )
-        answer = ""
-        for chunk in stream:
-            delta = chunk["choices"][0].get("delta", {}).get("content")
-            if delta:
-                answer += delta
-                yield answer
 
-        if not answer:
-            yield "I couldn't generate a response. Please try again."
-    except Exception as exc:
-        print(f"Inference error: {type(exc).__name__}: {exc}")
-        yield "Pebble hit an inference error. Please try again in a moment."
-
-
-@spaces.GPU(duration=1)
-def _zerogpu_registration_marker() -> str:
-    """ZeroGPU compatibility marker; actual chat inference remains on CPU."""
-    return "This Space uses CPU inference."
+    generated_tokens = output[0, input_ids.shape[-1]:]
+    return TOKENIZER.decode(
+        generated_tokens,
+        skip_special_tokens=True,
+    ).strip()
 
 
 with gr.Blocks(theme=gr.themes.Soft(), title="PebbleLM Playground") as demo:
@@ -101,11 +86,8 @@ with gr.Blocks(theme=gr.themes.Soft(), title="PebbleLM Playground") as demo:
         """
         # 🪨 PebbleLM Playground
 
-        Chat with **Pebble 1.0** in your browser.
-
-        This demo loads the published Q4_K_S GGUF and runs inference on CPU.
-        It is a compact 1.5B model, so answers may be imperfect. The model's
-        provenance is documented below the chat.
+        Chat with **Pebble** in your browser, powered by the Qwen2.5-1.5B
+        weights used for the Pebble 1.0 release.
         """
     )
 
@@ -118,7 +100,7 @@ with gr.Blocks(theme=gr.themes.Soft(), title="PebbleLM Playground") as demo:
             container=False,
         ),
         title="Chat with Pebble",
-        description="Responses are generated by the published Pebble 1.0 GGUF.",
+        description="A compact 1.5B model. Answers may be imperfect.",
         examples=[
             "Introduce yourself and explain what PebbleLM is.",
             "Explain what a GGUF file is in simple terms.",
@@ -146,23 +128,18 @@ with gr.Blocks(theme=gr.themes.Soft(), title="PebbleLM Playground") as demo:
     gr.Markdown(
         """
         ---
-        **Model transparency:** Pebble 1.0 is a Q4_K_S quantization of
-        [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct),
-        distributed at [okyanus-11/PebbleLM](https://huggingface.co/okyanus-11/PebbleLM).
-        It is not a model trained from scratch or fine-tuned by Okyanus-11.
-        [Source code](https://github.com/okyanus-11/PebbleLM).
-        """
-    )
+        **Important implementation detail:** the published
+        [okyanus-11/PebbleLM](https://huggingface.co/okyanus-11/PebbleLM)
+        repository contains a Q4_K_S **GGUF** file. This browser demo loads the
+        matching upstream [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+        Transformers checkpoint in BF16 on Hugging Face ZeroGPU because the
+        Transformers loader does not load the published GGUF directly. The
+        underlying upstream model is the same, but outputs can differ from the
+        quantized GGUF build.
 
-    # Hidden and API-disabled: registers the required ZeroGPU handler without
-    # allocating a GPU or spending visitor quota during normal chat requests.
-    _marker_button = gr.Button(visible=False)
-    _marker_output = gr.Textbox(visible=False)
-    _marker_button.click(
-        fn=_zerogpu_registration_marker,
-        inputs=[],
-        outputs=_marker_output,
-        api_name=False,
+        The underlying weights were not trained from scratch or fine-tuned by
+        Okyanus-11. See the [PebbleLM source code](https://github.com/okyanus-11/PebbleLM).
+        """
     )
 
 
