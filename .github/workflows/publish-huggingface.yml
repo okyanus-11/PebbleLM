@@ -6,10 +6,14 @@ on:
       - main
     paths:
       - "huggingface/**"
+      - "spaces/**"
+      - "evaluation/**"
+      - "docs/**"
       - "LICENSE"
       - "THIRD_PARTY_NOTICES.md"
       - "CHANGELOG.md"
       - "scripts/publish_ollama_hf_config.py"
+      - "scripts/publish_huggingface_assets.py"
       - ".github/workflows/publish-huggingface.yml"
   workflow_dispatch:
 
@@ -67,3 +71,9 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python scripts/publish_ollama_hf_config.py
+
+      - name: Publish Playground Space and evaluation dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python scripts/publish_huggingface_assets.py
