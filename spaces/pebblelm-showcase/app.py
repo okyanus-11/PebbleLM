@@ -40,7 +40,7 @@ facts. Do not claim to have internet access or live information."""
 TOKENIZER = AutoTokenizer.from_pretrained(MODEL_ID)
 MODEL = AutoModelForCausalLM.from_pretrained(
     MODEL_ID,
-    torch_dtype=MODEL_DTYPE,
+    dtype=MODEL_DTYPE,
     attn_implementation="sdpa",
 ).to(DEVICE).eval()
 
@@ -61,7 +61,6 @@ def respond(
         tokenize=True,
         add_generation_prompt=True,
         return_tensors="pt",
-        return_dict=True,
     )
     input_ids = inputs["input_ids"].to(DEVICE)
     attention_mask = inputs["attention_mask"].to(DEVICE)
