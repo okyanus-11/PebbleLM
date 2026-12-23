@@ -107,10 +107,11 @@ with gr.Blocks(title="PebbleLM Playground") as demo:
         ),
         title="Chat with Pebble",
         description=f"A compact 1.5B model running on {DEVICE.upper()}. Answers may be imperfect.",
+        # Each example supplies the prompt plus both additional slider inputs.
         examples=[
-            "Introduce yourself and explain what PebbleLM is.",
-            "Explain what a GGUF file is in simple terms.",
-            "Give me three practical Python project ideas.",
+            ["Introduce yourself and explain what PebbleLM is.", 0.7, min(256, MAX_TOKENS)],
+            ["Explain what a GGUF file is in simple terms.", 0.7, min(256, MAX_TOKENS)],
+            ["Give me three practical Python project ideas.", 0.7, min(256, MAX_TOKENS)],
         ],
         additional_inputs=[
             gr.Slider(
