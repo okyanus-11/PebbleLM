@@ -89,203 +89,228 @@ def respond(
 
 
 PEBBLE_CSS = """
+:root {
+    --pebble-bg: #f6f7f9;
+    --pebble-panel: #ffffff;
+    --pebble-text: #20242c;
+    --pebble-muted: #707887;
+    --pebble-border: #e6e8ed;
+    --pebble-accent: #4657c8;
+}
+
+body,
 .gradio-container {
-    max-width: 1160px !important;
+    background: var(--pebble-bg) !important;
+}
+
+.gradio-container {
+    width: min(100% - 36px, 940px) !important;
+    max-width: 940px !important;
     margin: 0 auto !important;
-    background:
-        radial-gradient(ellipse at 12% 0%, rgba(59, 130, 246, 0.09), transparent 34%),
-        #f5f7fb !important;
+    padding-top: 12px !important;
+    color: var(--pebble-text);
 }
 
-body {
-    background: #f5f7fb !important;
-}
-
-.pebble-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    margin: 18px 0 24px;
-    padding: clamp(24px, 4vw, 42px);
-    border: 1px solid rgba(148, 184, 244, 0.22);
-    border-radius: 26px;
-    color: #f8fbff;
-    background:
-        radial-gradient(circle at 88% 18%, rgba(69, 132, 255, 0.25), transparent 27%),
-        linear-gradient(118deg, #0b1426 0%, #111f39 56%, #172d50 100%);
-    box-shadow: 0 18px 48px rgba(15, 35, 68, 0.16);
-}
-
-.pebble-hero::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    width: 260px;
-    height: 260px;
-    right: -92px;
-    bottom: -170px;
-    border: 1px solid rgba(147, 190, 255, 0.18);
-    border-radius: 50%;
-    box-shadow:
-        0 0 0 24px rgba(147, 190, 255, 0.035),
-        0 0 0 50px rgba(147, 190, 255, 0.025);
-    pointer-events: none;
-}
-
-.pebble-hero__top {
+.pebble-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
-    flex-wrap: wrap;
+    gap: 20px;
+    padding: 17px 2px 20px;
+    margin: 0 0 30px;
+    border-bottom: 1px solid var(--pebble-border);
 }
 
 .pebble-brand {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 11px;
+    min-width: 0;
 }
 
 .pebble-mark {
+    position: relative;
     display: grid;
-    width: 58px;
-    height: 58px;
-    flex: 0 0 58px;
+    width: 37px;
+    height: 37px;
+    flex: 0 0 37px;
     place-items: center;
-    border: 1px solid rgba(191, 219, 254, 0.24);
-    border-radius: 19px;
-    background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.055));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
-    font-size: 29px;
+    overflow: hidden;
+    border: 1px solid #dfe3f4;
+    border-radius: 12px;
+    background: #eef0fb;
 }
 
-.pebble-eyebrow {
-    margin: 0 0 5px;
-    color: #a9bddb;
+.pebble-mark::before {
+    content: "";
+    width: 15px;
+    height: 19px;
+    border-radius: 48% 52% 45% 55%;
+    background: #4657c8;
+    transform: rotate(37deg);
+}
+
+.pebble-brand-name {
+    color: #222631;
+    font-size: 17px;
+    font-weight: 730;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+}
+
+.pebble-brand-byline {
+    margin-top: 4px;
+    color: var(--pebble-muted);
     font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.19em;
+    font-weight: 600;
+    letter-spacing: 0.075em;
     text-transform: uppercase;
 }
 
-.pebble-title {
-    margin: 0;
-    color: #f8fbff;
-    font-size: clamp(36px, 5vw, 54px);
-    font-weight: 800;
-    letter-spacing: -0.065em;
-    line-height: 0.98;
-}
-
-.pebble-title span {
-    color: #8bb9ff;
-}
-
-.pebble-live {
-    display: inline-flex;
+.pebble-model {
+    display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px 13px;
-    border: 1px solid rgba(134, 239, 172, 0.2);
-    border-radius: 999px;
-    background: rgba(22, 101, 72, 0.2);
-    color: #c7f9df;
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.12em;
-    white-space: nowrap;
+    gap: 10px;
+    padding: 8px 11px;
+    border: 1px solid var(--pebble-border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.72);
 }
 
-.pebble-live__dot {
+.pebble-model-dot {
     width: 7px;
     height: 7px;
+    flex: 0 0 7px;
     border-radius: 50%;
-    background: #6ee7b7;
-    box-shadow: 0 0 12px rgba(110, 231, 183, 0.75);
+    background: var(--pebble-accent);
 }
 
-.pebble-copy {
-    max-width: 620px;
-    margin: 24px 0 22px;
-    color: #c2d0e4;
-    font-size: clamp(14px, 1.7vw, 16px);
-    line-height: 1.75;
-}
-
-.pebble-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-}
-
-.pebble-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 12px;
-    border: 1px solid rgba(169, 194, 230, 0.17);
-    border-radius: 11px;
-    background: rgba(255, 255, 255, 0.065);
-    color: #dce8f8;
-    font-size: 11px;
-}
-
-.pebble-chip strong {
-    color: #ffffff;
+.pebble-model-label {
+    color: #858c99;
+    font-size: 9px;
     font-weight: 700;
+    letter-spacing: 0.105em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.pebble-model-name {
+    margin-top: 3px;
+    color: #343a46;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+.pebble-intro {
+    margin: 0 0 18px;
+    padding: 0 2px;
+}
+
+.pebble-intro h1 {
+    margin: 0;
+    color: #20242c;
+    font-size: clamp(25px, 3.3vw, 32px);
+    font-weight: 690;
+    letter-spacing: -0.055em;
+    line-height: 1.18;
+}
+
+.pebble-intro p {
+    margin: 8px 0 0;
+    color: var(--pebble-muted);
+    font-size: 13px;
+    line-height: 1.65;
 }
 
 #pebble-chatbot {
     overflow: hidden;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 20px !important;
-    background: rgba(255, 255, 255, 0.88) !important;
-    box-shadow: 0 10px 32px rgba(27, 48, 83, 0.07) !important;
+    border: 1px solid var(--pebble-border) !important;
+    border-radius: 16px !important;
+    background: var(--pebble-panel) !important;
+    box-shadow: 0 2px 8px rgba(25, 34, 55, 0.035) !important;
 }
 
 #pebble-input textarea {
-    border-radius: 14px !important;
+    min-height: 56px !important;
+    border: 1px solid #dfe3ea !important;
+    border-radius: 13px !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 5px rgba(25, 34, 55, 0.025) !important;
+    font-size: 14px !important;
+}
+
+#pebble-input textarea:focus {
+    border-color: #9ca8ec !important;
+    box-shadow: 0 0 0 3px rgba(70, 87, 200, 0.09) !important;
 }
 
 #pebble-temperature,
 #pebble-tokens {
-    border: 1px solid #e4eaf2 !important;
-    border-radius: 16px !important;
-    background: rgba(255, 255, 255, 0.82) !important;
+    border: 1px solid var(--pebble-border) !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+}
+
+.gradio-container button.primary {
+    border-radius: 11px !important;
+    background: var(--pebble-accent) !important;
 }
 
 .gradio-container button {
-    transition: transform 140ms ease, box-shadow 140ms ease;
+    transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .gradio-container button:hover {
-    transform: translateY(-1px);
+    border-color: #c8cde2;
 }
 
-@media (max-width: 640px) {
-    .pebble-hero {
-        margin-top: 8px;
-        padding: 23px 20px;
-        border-radius: 21px;
+.pebble-footnote {
+    padding: 15px 2px 28px;
+    color: #858c99;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.pebble-footnote a {
+    color: #5665c8;
+    text-decoration: none;
+}
+
+.pebble-footnote a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .gradio-container {
+        width: min(100% - 22px, 940px) !important;
+        padding-top: 4px !important;
     }
 
-    .pebble-mark {
-        width: 50px;
-        height: 50px;
-        flex-basis: 50px;
-        border-radius: 16px;
+    .pebble-topbar {
+        margin-bottom: 23px;
+        padding: 13px 0 16px;
     }
 
-    .pebble-live {
-        margin-top: 2px;
+    .pebble-model {
+        gap: 7px;
+        padding: 7px 8px;
     }
 
-    .pebble-copy {
-        margin-top: 19px;
+    .pebble-model-label {
+        font-size: 8px;
     }
 
-    .pebble-chip {
+    .pebble-model-name {
         font-size: 10px;
+    }
+
+    .pebble-intro p {
+        font-size: 12px;
+    }
+
+    #pebble-chatbot {
+        border-radius: 13px !important;
     }
 }
 """
@@ -293,50 +318,46 @@ body {
 
 with gr.Blocks(title="PebbleLM Playground") as demo:
     gr.HTML(
-        f"""
-        <section class="pebble-hero">
-            <div class="pebble-hero__top">
-                <div class="pebble-brand">
-                    <div class="pebble-mark" aria-hidden="true">🪨</div>
-                    <div>
-                        <p class="pebble-eyebrow">OKYANUS-11 · MODEL PLAYGROUND</p>
-                        <h1 class="pebble-title">pebble<span>.</span></h1>
-                    </div>
-                </div>
-                <div class="pebble-live">
-                    <span class="pebble-live__dot"></span>
-                    PLAYGROUND ONLINE
+        """
+        <header class="pebble-topbar">
+            <div class="pebble-brand">
+                <div class="pebble-mark" aria-hidden="true"></div>
+                <div>
+                    <div class="pebble-brand-name">Pebble</div>
+                    <div class="pebble-brand-byline">Okyanus-11</div>
                 </div>
             </div>
-            <p class="pebble-copy">
-                A compact language model, ready for curious questions.
-                Explore ideas, learn something new, or build your next project.
-            </p>
-            <div class="pebble-meta">
-                <span class="pebble-chip">MODEL <strong>Qwen2.5 · 1.5B</strong></span>
-                <span class="pebble-chip">RUNTIME <strong>{DEVICE.upper()} · {"BF16" if DEVICE == "cuda" else "FP32"}</strong></span>
-                <span class="pebble-chip">PROJECT <strong>OPEN SOURCE</strong></span>
+            <div class="pebble-model">
+                <span class="pebble-model-dot"></span>
+                <div>
+                    <div class="pebble-model-label">Running checkpoint</div>
+                    <div class="pebble-model-name">Qwen2.5 · 1.5B</div>
+                </div>
             </div>
+        </header>
+        <section class="pebble-intro">
+            <h1>What would you like to explore?</h1>
+            <p>Ask a question, work through an idea, or start with one of the suggested prompts.</p>
         </section>
         """
     )
 
     gr.ChatInterface(
         fn=respond,
-        chatbot=gr.Chatbot(height=560, elem_id="pebble-chatbot"),
+        chatbot=gr.Chatbot(height=570, elem_id="pebble-chatbot"),
         textbox=gr.Textbox(
             placeholder="Message Pebble…",
             container=False,
             elem_id="pebble-input",
         ),
-        title="Chat with Pebble",
-        description="Ask a question, explore an idea, or choose a starter prompt.",
+        title="Conversation",
+        description="",
         examples=[
             ["Introduce yourself and explain what PebbleLM is.", 0.7, min(256, MAX_TOKENS)],
             ["Explain what a GGUF file is in simple terms.", 0.7, min(256, MAX_TOKENS)],
             ["Give me three practical Python project ideas.", 0.7, min(256, MAX_TOKENS)],
         ],
-        examples_label="Try a starter prompt",
+        examples_label="Suggested prompts",
         additional_inputs=[
             gr.Slider(
                 minimum=0.1,
@@ -358,10 +379,22 @@ with gr.Blocks(title="PebbleLM Playground") as demo:
         additional_inputs_accordion="Generation settings",
     )
 
-    with gr.Accordion("About this demo", open=False):
+    gr.HTML(
+        """
+        <div class="pebble-footnote">
+            This playground uses the upstream Qwen2.5-1.5B-Instruct checkpoint.
+            The published PebbleLM repository distributes a Q4_K_S GGUF build.
+            <a href="https://huggingface.co/okyanus-11/PebbleLM" target="_blank" rel="noreferrer">Model repository</a>
+            ·
+            <a href="https://github.com/okyanus-11/PebbleLM" target="_blank" rel="noreferrer">Source code</a>
+        </div>
+        """
+    )
+
+    with gr.Accordion("Model and runtime details", open=False):
         gr.Markdown(
             """
-            The published [okyanus-11/PebbleLM](https://huggingface.co/okyanus-11/PebbleLM)
+            The [okyanus-11/PebbleLM](https://huggingface.co/okyanus-11/PebbleLM)
             repository contains a Q4_K_S **GGUF** file. This browser demo loads the
             matching upstream [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
             Transformers checkpoint. It uses BF16 on ZeroGPU and float32 if the
@@ -371,9 +404,6 @@ with gr.Blocks(title="PebbleLM Playground") as demo:
             The underlying weights were not trained from scratch or fine-tuned by
             Okyanus-11. The Pebble identity and system instructions are part of
             this demo.
-
-            [View the model repository](https://huggingface.co/okyanus-11/PebbleLM) ·
-            [View the source code](https://github.com/okyanus-11/PebbleLM)
             """
         )
 
@@ -381,8 +411,8 @@ with gr.Blocks(title="PebbleLM Playground") as demo:
 demo.queue(default_concurrency_limit=1).launch(
     mcp_server=True,
     theme=gr.themes.Soft(
-        primary_hue="blue",
-        secondary_hue="cyan",
+        primary_hue="indigo",
+        secondary_hue="slate",
         neutral_hue="slate",
         radius_size="lg",
         spacing_size="md",
