@@ -1,2 +1,4 @@
+# Gradio 6.34 requires huggingface-hub>=1.16; Transformers 4.x requires <1.0.
+# Keep the Space on Transformers 5 to satisfy both dependency trees.
 huggingface-hub>=1.16,<3
 transformers==5.27.1
