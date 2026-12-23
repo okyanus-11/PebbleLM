@@ -100,7 +100,6 @@ with gr.Blocks(title="PebbleLM Playground") as demo:
 
     gr.ChatInterface(
         fn=respond,
-        type="messages",
         chatbot=gr.Chatbot(height=520),
         textbox=gr.Textbox(
             placeholder="Send a message to Pebble…",
