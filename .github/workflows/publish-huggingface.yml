@@ -46,9 +46,7 @@ jobs:
           cp THIRD_PARTY_NOTICES.md hf-export/THIRD_PARTY_NOTICES.md
           cp LICENSE hf-export/LICENSE-PebbleLM
           cp CHANGELOG.md hf-export/CHANGELOG.md
-          curl --fail --location --silent --show-error \\
-            "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/LICENSE" \\
-            --output hf-export/LICENSE
+          curl --fail --location --silent --show-error "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/LICENSE" --output hf-export/LICENSE
 
       - name: Verify Hugging Face token is available
         env:
