@@ -11,6 +11,9 @@ tags:
   - offline
   - chatml
   - llama-cpp
+  - conversational
+  - local-llm
+  - small-language-model
 ---
 
 # PebbleLM — Pebble 1.0
@@ -19,6 +22,8 @@ tags:
 
 Pebble 1.0 is the model package used by the PebbleLM application. It is a renamed copy of a third-party quantized checkpoint; it is **not a model trained from scratch by PebbleLM** and it is **not a fine-tune created by this project**.
 
+[**Try PebbleLM in your browser**](https://huggingface.co/spaces/okyanus-11/PebbleLM-Playground) · [**Source code**](https://github.com/okyanus-11/PebbleLM) · [**Evaluation prompts**](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval)
+
 ## Model provenance
 
 | Field | Details |
@@ -26,11 +31,11 @@ Pebble 1.0 is the model package used by the PebbleLM application. It is a rename
 | Application-facing name | Pebble 1.0 |
 | Upstream model | [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) |
 | GGUF distribution | [bartowski/Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF) |
-| Upstream GGUF filename | `Qwen2.5-1.5B-Instruct-Q4_K_S.gguf` |
-| File in this repository | `pebble1.0.gguf` |
+| Upstream GGUF filename | Qwen2.5-1.5B-Instruct-Q4_K_S.gguf |
+| File in this repository | pebble1.0.gguf |
 | Quantization | Q4_K_S |
 | Approximate file size | 940 MB |
-| Runtime | llama.cpp via `llama-cpp-python` |
+| Runtime | llama.cpp via llama-cpp-python |
 | Inference target | CPU (GPU layers disabled by PebbleLM's default runtime) |
 | Upstream license | Apache-2.0 |
 
@@ -42,59 +47,67 @@ The simplest supported path is to use the PebbleLM application repository and do
 
 ### 1. Get the application
 
-```bash
-git clone https://github.com/okyanus-11/PebbleLM.git
-cd PebbleLM
-python -m venv .venv
-```
+    git clone https://github.com/okyanus-11/PebbleLM.git
+    cd PebbleLM
+    python -m venv .venv
 
 Activate the environment:
 
 **Windows PowerShell**
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+
+    .\.venv\Scripts\Activate.ps1
 
 **Linux / macOS**
-```bash
-source .venv/bin/activate
-```
+
+    source .venv/bin/activate
 
 Install the application and its optional CPU inference runtime:
 
-```bash
-python -m pip install -e ".[runtime]"
-```
+    python -m pip install -e ".[runtime]"
 
 ### 2. Download Pebble 1.0 from this repository
 
 Install the Hugging Face CLI if it is not already available:
 
-```bash
-python -m pip install -U huggingface_hub
-```
+    python -m pip install -U huggingface_hub
 
-Download the model file into the application's `models` directory:
+Download the model file into the application's models directory:
 
-```bash
-hf download okyanus-11/PebbleLM pebble1.0.gguf --local-dir models
-```
+    hf download okyanus-11/PebbleLM pebble1.0.gguf --local-dir models
 
 ### 3. Start chatting
 
-```bash
-python -m pebble chat-base --model models/pebble1.0.gguf
-```
+    python -m pebble chat-base --model models/pebble1.0.gguf
 
 The default PebbleLM runtime uses a 4,096-token context window, CPU inference, and memory-mapped model loading. You can change the context and response length:
 
-```bash
-python -m pebble chat-base --model models/pebble1.0.gguf --context 2048 --max-new-tokens 128
-```
+    python -m pebble chat-base --model models/pebble1.0.gguf --context 2048 --max-new-tokens 128
 
 A larger context generally requires more memory. Actual RAM use depends on the operating system, runtime build, context size, and conversation.
 
-> **Important:** The application's `python -m pebble download-base` command downloads the upstream GGUF from the bartowski repository. Use the `hf download` command above if you specifically want the copy hosted in this PebbleLM model repository.
+> **Important:** The application's python -m pebble download-base command downloads the upstream GGUF from the bartowski repository. Use the hf download command above if you specifically want the copy hosted in this PebbleLM model repository.
+
+## Browser demo
+
+The [PebbleLM Playground](https://huggingface.co/spaces/okyanus-11/PebbleLM-Playground) provides a hosted way to try the model. Prompts entered there are processed on the Space server; this is not private, offline inference. For private use, run the application locally.
+
+## Evaluation
+
+An external WeightForge ARC-Challenge evaluation completed on December 21, 2026.
+
+| Benchmark | Accuracy | Samples | Settings fingerprint |
+|---|---:|---:|---|
+| ARC-Challenge | **44.5%** | 1,172 | 1e30d145c9f14e1c |
+
+- **Evaluation platform:** WeightForge
+- **Hardware:** NVIDIA RTX PRO 4000 Blackwell
+- **Reasoning control:** None
+- **Full report:** [View the WeightForge evaluation](https://weightforge.ai/r/j5k-esygwxuiWzaojIoCcQ)
+- **Detailed results and comparison plan:** [BENCHMARKS.md](https://github.com/okyanus-11/PebbleLM/blob/main/BENCHMARKS.md)
+
+This is an initial external result, not a comparison against the upstream Qwen2.5-1.5B-Instruct model. A controlled base-model comparison is pending. The result should not be interpreted as evidence that PebbleLM outperforms its upstream model.
+
+A small [evaluation prompt dataset](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval) is also provided for smoke testing. It is not a standardized benchmark and must not be conflated with ARC-Challenge.
 
 ## Intended use
 
@@ -113,11 +126,11 @@ A larger context generally requires more memory. Actual RAM use depends on the o
 
 ## License and attribution
 
-The model weights in this repository are distributed under the upstream **Apache License 2.0**. The Apache-2.0 license text is provided as `LICENSE`; the original PebbleLM application code has a separate MIT license, provided as `LICENSE-PebbleLM`.
+The model weights in this repository are distributed under the upstream **Apache License 2.0**. The Apache-2.0 license text is provided as LICENSE; the original PebbleLM application code has a separate MIT license, provided as LICENSE-PebbleLM.
 
 - Upstream model card: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
 - Upstream GGUF repository: https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF
 - Full project and application source: https://github.com/okyanus-11/PebbleLM
-- Additional notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- Additional notices: THIRD_PARTY_NOTICES.md
 
 PebbleLM and Pebble 1.0 are project/application names used by Okyanus-11. They do not imply ownership of or authorship over the underlying Qwen weights.
