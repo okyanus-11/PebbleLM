@@ -14,15 +14,17 @@ pinned: true
 
 # PebbleLM Playground
 
-Try **Pebble 1.0** directly in your browser.
+Try **Pebble** directly in your browser.
 
-This demo runs the public \`okyanus-11/PebbleLM\` GGUF file with CPU inference through \`llama-cpp-python\`. The Space uses ZeroGPU-compatible hosting for its free-tier availability, but chat generation itself runs on the CPU and does not request a GPU allocation.
+This Space uses Hugging Face ZeroGPU and the upstream Transformers checkpoint for Qwen2.5-1.5B-Instruct, the model underlying the published Pebble 1.0 GGUF distribution.
 
-## Model transparency
+## Important model distinction
 
-Pebble 1.0 is the Q4_K_S GGUF quantization of **Qwen2.5-1.5B-Instruct**. It is distributed under the upstream Apache-2.0 license. It is not a model trained from scratch or fine-tuned by Okyanus-11. The Pebble identity and system instructions are part of this demo.
+The [okyanus-11/PebbleLM model repository](https://huggingface.co/okyanus-11/PebbleLM) publishes a Q4_K_S **GGUF** file. This Space loads the matching upstream [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) Transformers checkpoint in BF16 because the Transformers loader does not load the GGUF directly. The upstream weights are the same model family and checkpoint source, but outputs can differ from the quantized GGUF build.
 
-- Model: [okyanus-11/PebbleLM](https://huggingface.co/okyanus-11/PebbleLM)
+Pebble 1.0 was not trained from scratch or fine-tuned by Okyanus-11. The Pebble identity and system instructions are part of this demo.
+
+- Model repository: [okyanus-11/PebbleLM](https://huggingface.co/okyanus-11/PebbleLM)
 - Source code: [okyanus-11/PebbleLM on GitHub](https://github.com/okyanus-11/PebbleLM)
 - Upstream model: [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
 
