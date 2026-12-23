@@ -32,7 +32,7 @@ jobs:
 
       - name: Deploy Space and capture build diagnostics
         env:
-          HF_TOKEN: \${{ secrets.HF_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
             echo "::warning::HF_TOKEN is not configured; skipping deployment until the repository secret is added."
