@@ -1,0 +1,50 @@
+name: PebbleLM user feedback
+description: Share installation feedback, model observations, or a reproducible bug report.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying PebbleLM. Please do not include passwords, private conversations, or sensitive personal information.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feedback category
+      options:
+        - Installation
+        - CPU performance
+        - Response quality
+        - Documentation
+        - Bug report
+        - Feature suggestion
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PebbleLM version or commit
+      placeholder: "e.g. 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and hardware
+      placeholder: "e.g. Arch Linux, CPU model, RAM"
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: Include exact steps and expected versus actual behavior. Remove private information.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Redact tokens, usernames, file paths, and private data where appropriate.
+    validations:
+      required: false
