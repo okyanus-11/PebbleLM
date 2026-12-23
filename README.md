@@ -101,6 +101,40 @@ That's it. Once the model is downloaded, chat runs locally and does not need an 
 
 ---
 
+## 🪨 Training the first real Pebble model
+
+The original `pebble1.0.gguf` release is a renamed Qwen2.5-1.5B-Instruct quantization. It is a useful starter runtime, **not a Pebble-trained checkpoint**.
+
+The next model is **Pebble 0.5B**, a project-specific QLoRA/LoRA fine-tune of Qwen2.5-0.5B-Instruct. The base model is Apache-2.0; training conversations come from the MIT-licensed UltraChat 200k dataset, using its separate `train_sft` and `test_sft` splits. Twelve Pebble identity and behavior examples are added to training. The repository's 20 evaluation prompts remain separate and are not used for training.
+
+Install the fine-tuning dependencies (Python 3.10–3.12 is recommended):
+
+```bash
+python -m pip install -e ".[finetune]"
+```
+
+On supported NVIDIA CUDA systems, training uses 4-bit NF4 QLoRA. On CPU, it falls back to float32 LoRA and is substantially slower. The default settings are modest for a 4 GB GPU:
+
+```bash
+python -m pebble train-pebble --device auto
+```
+
+If memory is tight:
+
+```bash
+python -m pebble train-pebble --max-train-samples 1000 --max-eval-samples 96 --max-length 384 --epochs 1
+```
+
+After training, inspect `models/pebble-0.5b-lora/pebble_training.json`, compare generations and held-out loss against the untouched base, then merge:
+
+```bash
+python -m pebble merge-pebble
+```
+
+The merged Transformers checkpoint is saved in `models/pebble-0.5b-merged`. GGUF conversion and publication are separate release steps. Do not describe a new checkpoint as trained or publish it until training, evaluation, and conversion have actually completed.
+
+See [the full training and release guide](docs/PEBBLE_MODEL_TRAINING.md).
+
 ## 💬 Offline assistant
 
 Pebble includes a multi-turn terminal chat with a local knowledge store.

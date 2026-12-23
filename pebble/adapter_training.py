@@ -30,7 +30,7 @@ def _read_examples(path):
 
 
 def train_adapter(data_path, output_path="models/pebble-adapter",
-                  base_model="Qwen/Qwen2.5-1.5B-Instruct", epochs=1,
+                  base_model="Qwen/Qwen2.5-0.5B-Instruct", epochs=1,
                   max_length=192, learning_rate=0.0001, threads=4):
     """Train a small LoRA adapter on CPU; base weights remain frozen."""
     if epochs < 1 or max_length < 64 or learning_rate <= 0 or threads < 1:
@@ -193,7 +193,7 @@ class TransformersChatAdapter:
         return {"choices": [{"message": {"content": answer}}]}
 
 
-def load_adapter_model(adapter_path, base_model="Qwen/Qwen2.5-1.5B-Instruct"):
+def load_adapter_model(adapter_path, base_model="Qwen/Qwen2.5-0.5B-Instruct"):
     """Load the owner's PEFT adapter on its matching HF base model, CPU-only."""
     try:
         import torch

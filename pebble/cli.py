@@ -10,6 +10,7 @@ from .benchmark import benchmark_generation
 from .base_benchmark import benchmark_local_model
 from .instruction_data import prepare_instruction_data
 from .adapter_training import train_adapter, load_adapter_model
+from .qlora_training import DEFAULT_BASE_MODEL, train_pebble_model, merge_pebble_model
 from .chat import run_chat
 from .config import ModelConfig
 from .corpus import load_corpus
@@ -54,17 +55,33 @@ def main(argv=None):
     train_lora = sub.add_parser("train-adapter", help="Train your own CPU LoRA adapter on local instruction data")
     train_lora.add_argument("--data", default="data/instructions.jsonl")
     train_lora.add_argument("--output", default="models/pebble-adapter")
-    train_lora.add_argument("--base-model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    train_lora.add_argument("--base-model", default=DEFAULT_BASE_MODEL)
     train_lora.add_argument("--epochs", type=int, default=1)
     train_lora.add_argument("--max-length", type=int, default=192)
     train_lora.add_argument("--learning-rate", type=float, default=0.0001)
     train_lora.add_argument("--threads", type=int, default=4)
     chat_adapter = sub.add_parser("chat-adapter", help="Chat with your locally trained Pebble LoRA adapter")
     chat_adapter.add_argument("--adapter", default="models/pebble-adapter")
-    chat_adapter.add_argument("--base-model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    chat_adapter.add_argument("--base-model", default=DEFAULT_BASE_MODEL)
     chat_adapter.add_argument("--max-new-tokens", type=int, default=160)
     chat_adapter.add_argument("--temperature", type=float, default=0.7)
     chat_adapter.add_argument("--knowledge-db", default="data/pebble-knowledge.sqlite3")
+    train_pebble = sub.add_parser("train-pebble", help="Fine-tune the first Pebble model with QLoRA on CUDA or LoRA on CPU")
+    train_pebble.add_argument("--output", default="models/pebble-0.5b-lora")
+    train_pebble.add_argument("--base-model", default=DEFAULT_BASE_MODEL)
+    train_pebble.add_argument("--dataset", default="HuggingFaceH4/ultrachat_200k")
+    train_pebble.add_argument("--max-train-samples", type=int, default=2000)
+    train_pebble.add_argument("--max-eval-samples", type=int, default=128)
+    train_pebble.add_argument("--max-length", type=int, default=512)
+    train_pebble.add_argument("--epochs", type=int, default=2)
+    train_pebble.add_argument("--learning-rate", type=float, default=0.0002)
+    train_pebble.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
+    train_pebble.add_argument("--extra-data", help="Optional owner-curated JSONL conversations")
+    train_pebble.add_argument("--seed", type=int, default=42)
+    merge_pebble = sub.add_parser("merge-pebble", help="Merge a trained Pebble adapter into its base model")
+    merge_pebble.add_argument("--adapter", default="models/pebble-0.5b-lora")
+    merge_pebble.add_argument("--output", default="models/pebble-0.5b-merged")
+    merge_pebble.add_argument("--base-model", default=DEFAULT_BASE_MODEL)
     init = sub.add_parser("init")
     init.add_argument("--output", default="models/pebble-tiny.npz")
     train = sub.add_parser("train", help="Train the compact statistical bigram baseline")
@@ -247,6 +264,27 @@ def main(argv=None):
         print(f"NumPy {np.__version__} | {count:,} Transformer parameters | {count * 4 / 1024**2:.2f} MiB raw float32 weights")
         print("Compact statistical bigram baseline: 259 x 259 counts.")
         print("RAM target: ~400 MB; actual process memory must be benchmarked.")
+    elif args.command == "train-pebble":
+        try:
+            metadata = train_pebble_model(
+                output_path=args.output, base_model=args.base_model,
+                dataset_id=args.dataset, max_train_samples=args.max_train_samples,
+                max_eval_samples=args.max_eval_samples, max_length=args.max_length,
+                epochs=args.epochs, learning_rate=args.learning_rate,
+                device=args.device, extra_data=args.extra_data, seed=args.seed,
+            )
+        except (FileNotFoundError, RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+        print("Trained Pebble's original LoRA adapter.")
+        print(json.dumps(metadata, indent=2))
+        print("This is a fine-tune of the documented upstream base, not pretraining from scratch.")
+    elif args.command == "merge-pebble":
+        try:
+            path = merge_pebble_model(args.adapter, args.output, args.base_model)
+        except (FileNotFoundError, RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+        print(f"Merged Pebble model saved to: {path}")
+        print("The merged model is ready for independent evaluation and GGUF conversion.")
     elif args.command == "init":
         path = Path(args.output)
         path.parent.mkdir(parents=True, exist_ok=True)
