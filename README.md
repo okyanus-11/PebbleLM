@@ -13,7 +13,7 @@
 
 [**Get started**](#-get-started) · [**Features**](#-what-pebble-can-do) · [**Model lab**](#-the-model-lab) · [**Commands**](#-command-reference)
 
-[Hugging Face model](https://huggingface.co/okyanus-11/PebbleLM) · [Project showcase](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) · [Evaluation prompts](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval)
+[Hugging Face model](https://huggingface.co/okyanus-11/PebbleLM) · [Project showcase](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) · [Evaluation prompts](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval) · [Playground deployment guide](docs/HUGGING_FACE_PLAYGROUND.md)
 
 <br>
 
