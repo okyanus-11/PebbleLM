@@ -75,7 +75,6 @@ with gr.Blocks(title="PebbleLM Playground", theme=gr.themes.Soft()) as demo:
     )
     gr.ChatInterface(
         fn=respond,
-        type="messages",
         title="Chat with Pebble",
         description="CPU inference · 2,048-token context · up to 256 new tokens",
         examples=[
