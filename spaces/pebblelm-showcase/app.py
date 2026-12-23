@@ -88,7 +88,7 @@ def respond(
     ).strip()
 
 
-with gr.Blocks(theme=gr.themes.Soft(), title="PebbleLM Playground") as demo:
+with gr.Blocks(title="PebbleLM Playground") as demo:
     gr.Markdown(
         """
         # 🪨 PebbleLM Playground
@@ -101,7 +101,7 @@ with gr.Blocks(theme=gr.themes.Soft(), title="PebbleLM Playground") as demo:
     gr.ChatInterface(
         fn=respond,
         type="messages",
-        chatbot=gr.Chatbot(height=520, type="messages"),
+        chatbot=gr.Chatbot(height=520),
         textbox=gr.Textbox(
             placeholder="Send a message to Pebble…",
             container=False,
@@ -149,4 +149,7 @@ with gr.Blocks(theme=gr.themes.Soft(), title="PebbleLM Playground") as demo:
     )
 
 
-demo.queue(default_concurrency_limit=1).launch(mcp_server=True)
+demo.queue(default_concurrency_limit=1).launch(
+    mcp_server=True,
+    theme=gr.themes.Soft(),
+)
