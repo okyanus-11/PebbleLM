@@ -49,8 +49,8 @@ class BuildMessagesTests(unittest.TestCase):
         self.assertEqual(
             result[1:],
             [
-                {"role": "user", "content": "e-3"},
-                {"role": "user", "content": "e-4"},
+                {"role": "user", "content": "age-3"},
+                {"role": "user", "content": "age-4"},
                 {"role": "user", "content": "xxxxx"},
             ],
         )
