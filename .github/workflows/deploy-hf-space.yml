@@ -32,7 +32,7 @@ jobs:
 
       - name: Deploy Space
         env:
-          HF_TOKEN: \${{ secrets.HF_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
             echo "::error::Add a write-scoped HF_TOKEN secret to the GitHub repository."
@@ -40,7 +40,7 @@ jobs:
           fi
 
           hf auth whoami
-          hf spaces settings okyanus-11/PebbleLM-Showcase --hardware zero-a10g
           hf upload okyanus-11/PebbleLM-Showcase spaces/pebblelm-showcase . \
             --repo-type space \
-            --commit-message "Deploy PebbleLM Playground from GitHub \${GITHUB_SHA::7}"
+            --commit-message "Deploy PebbleLM Playground from GitHub ${GITHUB_SHA::7}"
+          hf spaces settings okyanus-11/PebbleLM-Showcase --hardware zero-a10g
