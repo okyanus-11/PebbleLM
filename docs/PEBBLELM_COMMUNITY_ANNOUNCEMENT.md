@@ -8,7 +8,7 @@ The default downloadable chat model, Pebble 1.0, is a Q4_K_S quantization of Qwe
 
 **Links**
 - Model: https://huggingface.co/okyanus-11/PebbleLM
-- Browser demo: https://huggingface.co/spaces/okyanus-11/PebbleLM-Playground
+- Project showcase: https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase
 - Source code: https://github.com/okyanus-11/PebbleLM
 - Evaluation prompt set: https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval
 - External ARC-Challenge report: https://weightforge.ai/r/j5k-esygwxuiWzaojIoCcQ

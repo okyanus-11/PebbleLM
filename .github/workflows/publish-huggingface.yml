@@ -72,7 +72,7 @@ jobs:
         run: |
           python scripts/publish_ollama_hf_config.py
 
-      - name: Publish Playground Space and evaluation dataset
+      - name: Publish static Showcase Space and evaluation dataset
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |

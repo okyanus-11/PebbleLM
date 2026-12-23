@@ -11,7 +11,7 @@ The project combines two related but distinct pieces:
 
 The default downloadable chat artifact, Pebble 1.0, is a Q4_K_S GGUF quantization of **Qwen2.5-1.5B-Instruct**. The original weights were developed by the Qwen team at Alibaba Cloud and distributed in GGUF format by bartowski.
 
-PebbleLM did not train or fine-tune those published weights. The Pebble 1.0 name identifies the application-facing configuration; it does not change the model's provenance. This distinction matters, and the project documents it directly.
+PebbleLM did not train or fine-tune those published weights. The Pebble 1.0 name identifies the application-facing configuration; it does not change the model's provenance.
 
 ## Why local-first AI?
 
@@ -37,22 +37,21 @@ The default GGUF is approximately 940 MB on disk. Runtime memory use is higher a
 
 An external WeightForge ARC-Challenge run recorded **44.5% accuracy over 1,172 samples**, with the evaluation settings fingerprint 1e30d145c9f14e1c.
 
-This is an initial result, not proof that PebbleLM outperforms the upstream Qwen model. A controlled comparison against the exact upstream checkpoint under matching settings is still pending. The project publishes the result and its limitations rather than presenting it as a victory lap.
+This is an initial result, not proof that PebbleLM outperforms the upstream Qwen model. A controlled comparison against the exact upstream checkpoint under matching settings is still pending.
 
 ## Try it and inspect the work
 
 - [Hugging Face model](https://huggingface.co/okyanus-11/PebbleLM)
+- [Project showcase](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase)
 - [PebbleLM source code](https://github.com/okyanus-11/PebbleLM)
 - [Benchmark report](https://github.com/okyanus-11/PebbleLM/blob/main/BENCHMARKS.md)
 - [External ARC-Challenge report](https://weightforge.ai/r/j5k-esygwxuiWzaojIoCcQ)
 - [Evaluation prompts](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval)
 
-The browser demo is a hosted convenience, not an offline experience. Prompts entered there are processed on the Space server. For private, offline use, run PebbleLM locally.
+The static showcase is an introduction, not a hosted chat. Prompts should be run locally for private, offline use.
 
 ## What comes next
 
 The next meaningful milestone is a controlled evaluation against the upstream Qwen2.5-1.5B-Instruct checkpoint, with matching revisions, prompts, settings, and hardware. The project will also keep improving the local application and its educational model-training pipeline.
-
-PebbleLM is a small project, and it is presented as one: transparent about its dependencies, honest about its limitations, and open to independent testing.
 
 **Maintained by Okyanus-11.**

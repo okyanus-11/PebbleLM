@@ -22,7 +22,7 @@ tags:
 
 Pebble 1.0 is the model package used by the PebbleLM application. It is a renamed copy of a third-party quantized checkpoint; it is **not a model trained from scratch by PebbleLM** and it is **not a fine-tune created by this project**.
 
-[**Try PebbleLM in your browser**](https://huggingface.co/spaces/okyanus-11/PebbleLM-Playground) · [**Source code**](https://github.com/okyanus-11/PebbleLM) · [**Evaluation prompts**](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval)
+[**Project showcase**](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) · [**Source code**](https://github.com/okyanus-11/PebbleLM) · [**Evaluation prompts**](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval)
 
 ## Model provenance
 
@@ -87,9 +87,9 @@ A larger context generally requires more memory. Actual RAM use depends on the o
 
 > **Important:** The application's python -m pebble download-base command downloads the upstream GGUF from the bartowski repository. Use the hf download command above if you specifically want the copy hosted in this PebbleLM model repository.
 
-## Browser demo
+## Project showcase
 
-The [PebbleLM Playground](https://huggingface.co/spaces/okyanus-11/PebbleLM-Playground) provides a hosted way to try the model. Prompts entered there are processed on the Space server; this is not private, offline inference. For private use, run the application locally.
+The [PebbleLM Showcase](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) is a static introduction with installation instructions and project links. It does not run inference in the browser. An interactive Gradio demo implementation is available in the source repository, but hosting a Gradio Space on CPU Basic requires a Hugging Face Pro subscription.
 
 ## Evaluation
 

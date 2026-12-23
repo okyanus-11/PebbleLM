@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PebbleLM: a small, local-first language-model project by Okyanus-11.">
+  <title>PebbleLM | Local AI, made approachable</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#121a2d; --line:#26334d; --muted:#aab6cc; --text:#f4f7ff; --accent:#8db4ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif; background:radial-gradient(ellipse at 15% 0%,#1a2d50 0,transparent 42%),var(--bg); color:var(--text); }
+    main { width:min(100% - 32px,960px); margin:0 auto; padding:64px 0 48px; }
+    .eyebrow { color:var(--accent); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem; }
+    h1 { font-size:clamp(2.8rem,8vw,5.4rem); line-height:1; letter-spacing:-.06em; margin:14px 0; }
+    h2 { margin:0 0 12px; font-size:1.35rem; }
+    p { color:var(--muted); margin:0 0 14px; }
+    .lead { font-size:1.2rem; max-width:680px; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin:28px 0 42px; }
+    a.button { display:inline-block; padding:11px 17px; border-radius:12px; border:1px solid var(--line); color:var(--text); text-decoration:none; font-weight:650; background:var(--panel); }
+    a.primary { background:#dce8ff; color:#101a2d; border-color:#dce8ff; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    section,.card { background:rgba(18,26,45,.88); border:1px solid var(--line); border-radius:18px; padding:22px; }
+    section { margin:16px 0; }
+    .card h2 { font-size:1.08rem; }
+    .tag { display:inline-block; margin:4px 5px 0 0; padding:4px 9px; border:1px solid var(--line); border-radius:99px; color:#d7e4ff; font-size:.82rem; }
+    .notice { border-left:3px solid var(--accent); padding:12px 16px; background:#111c31; border-radius:0 10px 10px 0; }
+    ul { color:var(--muted); padding-left:20px; margin-bottom:0; }
+    footer { color:var(--muted); font-size:.9rem; padding-top:20px; }
+    a { color:var(--accent); }
+    @media(max-width:560px){ main{padding-top:42px;} section,.card{padding:18px;} }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Okyanus-11 · Open source</div>
+  <h1>🪨 PebbleLM</h1>
+  <p class="lead">A small, local-first language-model project exploring practical offline AI, model tooling, and hands-on machine-learning experiments.</p>
+  <div class="actions">
+    <a class="button primary" href="https://huggingface.co/okyanus-11/PebbleLM">Explore the model</a>
+    <a class="button" href="https://github.com/okyanus-11/PebbleLM">View source code</a>
+    <a class="button" href="https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval">Evaluation prompts</a>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <h2>💬 Local assistant</h2>
+      <p>Run a compact chat model on your own computer, with a terminal interface, local memory, and document retrieval.</p>
+    </article>
+    <article class="card">
+      <h2>🧪 Model lab</h2>
+      <p>Explore a separate NumPy Transformer implementation, corpus preparation, training experiments, evaluation, and quantization.</p>
+    </article>
+    <article class="card">
+      <h2>⚡ CPU-first</h2>
+      <p>The default chat configuration targets CPU inference and is designed for practical experimentation on consumer hardware.</p>
+    </article>
+  </div>
+
+  <section>
+    <h2>What is Pebble 1.0?</h2>
+    <p>The published chat weights are a Q4_K_S GGUF quantization of Qwen2.5-1.5B-Instruct. The original model was developed by the Qwen team at Alibaba Cloud and distributed in GGUF format by bartowski.</p>
+    <p class="notice">Transparency matters: Okyanus-11 maintains the PebbleLM application and project code, but did not train or fine-tune the published Qwen weights. The model card documents the provenance and licenses.</p>
+    <div>
+      <span class="tag">GGUF</span><span class="tag">Q4_K_S</span><span class="tag">1.5B parameters</span><span class="tag">CPU inference</span><span class="tag">Offline use</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Get started locally</h2>
+    <p>Requires Python 3.10+ and approximately 1 GB of free disk space for the default model, plus the application environment.</p>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#080d18;border:1px solid var(--line);padding:16px;border-radius:12px;color:#dce8ff">git clone https://github.com/okyanus-11/PebbleLM.git
+cd PebbleLM
+python -m venv .venv
+python -m pip install -e ".[runtime]"
+python -m pebble download-base
+python -m pebble chat-base</pre>
+    <p>Once downloaded, the local chat path can run without sending prompts to a hosted inference API. See the repository README for Windows activation instructions and more options.</p>
+  </section>
+
+  <section>
+    <h2>Evaluation and transparency</h2>
+    <p>An external WeightForge ARC-Challenge run recorded 44.5% accuracy over 1,172 samples. This is an initial result, not a controlled comparison against the upstream Qwen checkpoint.</p>
+    <p><a href="https://weightforge.ai/r/j5k-esygwxuiWzaojIoCcQ">Read the external evaluation report</a> · <a href="https://github.com/okyanus-11/PebbleLM/blob/main/BENCHMARKS.md">Read the benchmark notes</a></p>
+    <p>The separate 20-prompt evaluation set is a small smoke-test resource, not a standardized benchmark.</p>
+  </section>
+
+  <section>
+    <h2>Try it, inspect it, improve it</h2>
+    <ul>
+      <li><a href="https://huggingface.co/okyanus-11/PebbleLM">Hugging Face model repository</a></li>
+      <li><a href="https://github.com/okyanus-11/PebbleLM">GitHub source and issue tracker</a></li>
+      <li><a href="https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval">Evaluation prompt dataset</a></li>
+      <li><a href="https://github.com/okyanus-11/PebbleLM/blob/main/docs/PEBBLELM_LAUNCH_ARTICLE.md">Technical introduction</a></li>
+    </ul>
+  </section>
+  <footer>Built and maintained by Okyanus-11. This is a static project showcase, not a hosted chat or inference service.</footer>
+</main>
+</body>
+</html>
