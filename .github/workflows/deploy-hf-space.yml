@@ -46,6 +46,8 @@ jobs:
             --commit-message "Deploy PebbleLM Playground from GitHub ${GITHUB_SHA::7}"
           hf spaces settings okyanus-11/PebbleLM-Showcase --hardware zero-a10g
           hf spaces restart okyanus-11/PebbleLM-Showcase
+          echo '--- Hugging Face build log snapshot ---'
+          hf spaces logs okyanus-11/PebbleLM-Showcase --build --tail 200 || true
 
           if ! hf spaces wait okyanus-11/PebbleLM-Showcase --timeout 30m; then
             echo "::error::Hugging Face Space failed to become ready. Printing build logs:"
