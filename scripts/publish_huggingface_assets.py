@@ -2,7 +2,6 @@ from huggingface_hub import HfApi
 
 OWNER = "okyanus-11"
 MODEL_ID = f"{OWNER}/PebbleLM"
-SHOWCASE_ID = f"{OWNER}/PebbleLM-Showcase"
 DATASET_ID = f"{OWNER}/PebbleLM-Eval"
 ANNOUNCEMENT_TITLE = "PebbleLM update: showcase, evaluation prompts, and community feedback"
 
@@ -45,21 +44,9 @@ def main() -> None:
     )
     print(f"Published dataset: https://huggingface.co/datasets/{DATASET_ID}")
 
-    api.create_repo(
-        repo_id=SHOWCASE_ID,
-        repo_type="space",
-        space_sdk="static",
-        private=False,
-        exist_ok=True,
-    )
-    api.upload_folder(
-        repo_id=SHOWCASE_ID,
-        repo_type="space",
-        folder_path="spaces/pebblelm-showcase",
-        commit_message="Publish PebbleLM static project showcase",
-    )
-    print(f"Published static Space: https://huggingface.co/spaces/{SHOWCASE_ID}")
-
+    # PebbleLM-Showcase is a Gradio Space, deployed exclusively by
+    # .github/workflows/deploy-hf-space.yml. Do not create or upload it here:
+    # the former static-Space publisher competed with the Gradio deployment.
     discussions = api.get_repo_discussions(
         repo_id=MODEL_ID,
         repo_type="model",
