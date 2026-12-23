@@ -35,8 +35,8 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
-            echo "::error::Add a write-scoped HF_TOKEN secret to the GitHub repository."
-            exit 1
+            echo "::warning::HF_TOKEN is not configured; skipping deployment until the repository secret is added."
+            exit 0
           fi
 
           hf auth whoami
