@@ -44,6 +44,7 @@ jobs:
             --repo-type space \
             --commit-message "Deploy PebbleLM Playground from GitHub ${GITHUB_SHA::7}"
           hf spaces settings okyanus-11/PebbleLM-Showcase --hardware zero-a10g
+          hf spaces restart okyanus-11/PebbleLM-Showcase
           hf spaces wait okyanus-11/PebbleLM-Showcase --timeout 30m
           hf spaces info okyanus-11/PebbleLM-Showcase --expand runtime
           hf spaces logs okyanus-11/PebbleLM-Showcase --tail 100
