@@ -2,6 +2,10 @@
 
 ## 1.0.0
 
+- Published and checksum-verified all six GGUF quantizations on Hugging Face and GitHub LFS, including the Q4_K_S default mirror.
+- Added a six-file SHA-256 manifest and automated checks for the Hub assets and Ollama runtime configuration.
+- Added a local Ollama profile helper for all six quantizations to work around the upstream `http: no Location header in response` pull issue.
+
 - Established Pebble 1.0 as the default local chat model name and models/pebble1.0.gguf as its default local filename.
 - Added automatic migration of the previously downloaded default model file to the new Pebble 1.0 filename.
 - Updated README and CLI wording for the v1.0.0 release while preserving required third-party model provenance in THIRD_PARTY_NOTICES.md.
