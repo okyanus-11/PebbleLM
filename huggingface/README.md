@@ -58,76 +58,35 @@ The five additional variants were quantized from the upstream Qwen2.5-1.5B-Instr
 
 ## Pebble identity and Ollama
 
-The GGUF files contain the underlying Qwen2.5-1.5B-Instruct weights. They do **not** contain a PebbleLM fine-tune or a learned Pebble identity. When Pebble answers as Pebble, that identity is supplied by a runtime `SYSTEM` prompt. The Hub's Ollama configuration files (`system`, `template`, and `params`) provide that runtime configuration for compatible direct Ollama imports. This changes the assistant's configured behavior; it does not modify or retrain the GGUF weights.
+The GGUF files contain the underlying Qwen2.5-1.5B-Instruct weights. They do **not** contain a PebbleLM fine-tune or a learned Pebble identity. When Pebble answers as Pebble, that identity is supplied by a runtime system prompt. The Hub repository publishes Ollama's `system`, `template`, and `params` files for this purpose. These files configure runtime behavior; they do not modify or retrain the GGUF weights.
 
-For a manual local Q3_K_M import, download the Q3 file and use the repository's [Modelfile.q3](https://github.com/okyanus-11/PebbleLM/blob/main/Modelfile.q3):
+### Direct Hugging Face import
+
+Ollama supports direct GGUF imports from Hugging Face using a quantization tag:
 
 ```bash
-hf download okyanus-11/PebbleLM quantizations/pebble1.0-Q3_K_M.gguf --local-dir .
-ollama create pebble-q3 -f Modelfile.q3
+ollama run hf.co/okyanus-11/PebbleLM:Q3_K_M
+ollama run hf.co/okyanus-11/PebbleLM:Q4_K_S
+ollama run hf.co/okyanus-11/PebbleLM:Q5_K_S
+ollama run hf.co/okyanus-11/PebbleLM:Q5_K_M
+ollama run hf.co/okyanus-11/PebbleLM:Q6_K
+ollama run hf.co/okyanus-11/PebbleLM:Q8_0
+```
+
+### If Ollama reports `http: no Location header in response`
+
+This exact error is being tracked in the Ollama project as [issue #20912](https://github.com/ollama/ollama/issues/20912). The proposed [PR #20939](https://github.com/ollama/ollama/pull/20939) explains that Ollama's download path can incorrectly expect a redirect `Location` header when a registry serves a blob directly with HTTP 200. As of December 28, 2026, that pull request is still open. This is an Ollama-side download issue, not evidence that the Pebble GGUF failed its checksum.
+
+For a local import that avoids the remote Ollama pull path, clone the [PebbleLM source repository](https://github.com/okyanus-11/PebbleLM), install the Hub client, and run the helper with the desired quantization:
+
+```bash
+python -m pip install -U huggingface_hub
+python scripts/create_ollama_profile.py Q3_K_M
 ollama run pebble-q3
 ```
 
-For Q4_K_S, see the root [Modelfile](https://github.com/okyanus-11/PebbleLM/blob/main/Modelfile). If a direct `hf.co` import fails in a particular Ollama version, the local Modelfile route avoids relying on that remote import path.
+The helper supports all six published variants. It downloads the selected file, checks its SHA-256 against the release manifest, and creates a local Ollama profile with Pebble's runtime system prompt. Change the argument to `Q4_K_S`, `Q5_K_S`, `Q5_K_M`, `Q6_K`, or `Q8_0` for the other variants.
 
-Download a variant using Python, without the Hugging Face CLI:
-
-```python
-from huggingface_hub import hf_hub_download
-
-path = hf_hub_download(
-    repo_id="okyanus-11/PebbleLM",
-    filename="quantizations/pebble1.0-Q6_K.gguf",
-    local_dir="models",
-)
-print(path)
-```
-
-## Download and run
-
-The simplest supported path is to use the PebbleLM application repository and download this exact file from the Hub.
-
-### 1. Get the application
-
-    git clone https://github.com/okyanus-11/PebbleLM.git
-    cd PebbleLM
-    python -m venv .venv
-
-Activate the environment:
-
-**Windows PowerShell**
-
-    .\.venv\Scripts\Activate.ps1
-
-**Linux / macOS**
-
-    source .venv/bin/activate
-
-Install the application and its optional CPU inference runtime:
-
-    python -m pip install -e ".[runtime]"
-
-### 2. Download Pebble 1.0 from this repository
-
-Install the Hugging Face CLI if it is not already available:
-
-    python -m pip install -U huggingface_hub
-
-Download the model file into the application's models directory:
-
-    hf download okyanus-11/PebbleLM pebble1.0.gguf --local-dir models
-
-### 3. Start chatting
-
-    python -m pebble chat-base --model models/pebble1.0.gguf
-
-The default PebbleLM runtime uses a 4,096-token context window, CPU inference, and memory-mapped model loading. You can change the context and response length:
-
-    python -m pebble chat-base --model models/pebble1.0.gguf --context 2048 --max-new-tokens 128
-
-A larger context generally requires more memory. Actual RAM use depends on the operating system, runtime build, context size, and conversation.
-
-> **Important:** The application's python -m pebble download-base command downloads the upstream GGUF from the bartowski repository. Use the hf download command above if you specifically want the copy hosted in this PebbleLM model repository.
 
 ## Project showcase
 
