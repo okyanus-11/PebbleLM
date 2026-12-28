@@ -19,9 +19,9 @@ EXPECTED_GGUF = {
     "quantizations/pebble1.0-Q8_0.gguf",
 }
 EXPECTED_CHECKSUM_NAMES = {Path(name).name for name in EXPECTED_GGUF}
-EXPECTED_RUNTIME_FILES = {"system", "ollama-config/template", "ollama-config/params"}
+EXPECTED_RUNTIME_FILES = {"ollama-config/system", "ollama-config/template", "ollama-config/params"}
 EXPECTED_LICENSE_FILE = "licenses/LICENSE-Apache-2.0.txt"
-FORBIDDEN_OLLAMA_ROOT_LAYERS = {"LICENSE", "template", "params"}
+FORBIDDEN_OLLAMA_ROOT_LAYERS = {"LICENSE", "system", "template", "params"}
 EXPECTED_RELEASE_DOCS = {
     "quantizations/README.md",
     "quantizations/SHA256SUMS.txt",
@@ -42,7 +42,7 @@ def main() -> None:
     unexpected_root_layers = FORBIDDEN_OLLAMA_ROOT_LAYERS & files
     if unexpected_root_layers:
         raise SystemExit(
-            "Only the Pebble system prompt may be an auxiliary root-level Ollama file: "
+            "Auxiliary files must stay out of the direct Ollama manifest root: "
             f"{sorted(unexpected_root_layers)}"
         )
 
