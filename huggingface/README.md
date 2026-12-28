@@ -57,7 +57,7 @@ The five additional variants were quantized from the upstream Qwen2.5-1.5B-Instr
 
 ## Pebble identity and Ollama
 
-The GGUF files contain the underlying Qwen2.5-1.5B-Instruct weights. They do **not** contain a PebbleLM fine-tune or a learned Pebble identity. When Pebble answers as Pebble, that identity is supplied by a runtime system prompt. The Ollama profile files are retained under `ollama-config/` for local profile creation. They are intentionally not placed at the repository root: the Hub turns root-level auxiliary files into extra download layers, and affected Ollama versions can fail on Hugging Face's direct HTTP 200 responses. A bare `hf.co` import uses the chat template embedded in the GGUF and Ollama's defaults; the local helper applies the complete Pebble system prompt and sampling settings.
+The GGUF files contain the underlying Qwen2.5-1.5B-Instruct weights. They do **not** contain a PebbleLM fine-tune or a learned Pebble identity. When Pebble answers as Pebble, that identity is supplied by a runtime system prompt. The Pebble `system` prompt is published at the repository root so Ollama applies Pebble's identity during direct `hf.co` imports. The custom `template` and `params` files remain under `ollama-config/` and are applied by the local helper. The Apache license text is kept under `licenses/` rather than the root, avoiding an extra license layer in Ollama's generated manifest.
 
 ### Direct Hugging Face import
 
