@@ -115,6 +115,17 @@ python -m pebble chat-base --model models/quantizations/pebble1.0-Q6_K.gguf
 
 The five new files are quantizations of the upstream BF16 checkpoint, not separately trained or fine-tuned PebbleLM models. See the [model card](huggingface/README.md) and [quantization manifest](quantizations/README.md).
 
+### Run a quantization with Ollama
+
+The GGUF files contain Qwen2.5-1.5B-Instruct weights. **Pebble's name and assistant behavior are supplied by a runtime system prompt, not embedded through PebbleLM fine-tuning.** For a local Q3_K_M profile, download the file into this repository's `quantizations/` directory, then run:
+
+```bash
+ollama create pebble-q3 -f Modelfile.q3
+ollama run pebble-q3
+```
+
+The checked-in [Modelfile.q3](Modelfile.q3) applies the Pebble identity and accurate model-provenance instructions to the local GGUF. The default [Modelfile](Modelfile) provides the corresponding profile for the Q4_K_S model.
+
 ### 4. Start chatting
 
 ```bash
