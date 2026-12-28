@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download, checksum, and import any published PebbleLM GGUF into Ollama."""
+"""Download, checksum, and import PebbleLM GGUF quantizations into Ollama."""
 
 from __future__ import annotations
 
@@ -58,37 +58,20 @@ def read_manifest(path: Path) -> dict[str, str]:
         parts = line.split(maxsplit=1)
         if len(parts) != 2 or len(parts[0]) != 64:
             raise SystemExit(f"Invalid SHA-256 manifest entry: {line!r}")
-        entries[parts[1]] = parts[0].lower()
+        entries[Path(parts[1]).name] = parts[0].lower()
     return entries
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Create a local Ollama model from any PebbleLM quantization."
-    )
-    parser.add_argument("quantization", choices=sorted(VARIANTS))
-    args = parser.parse_args()
-
-    if shutil.which("ollama") is None:
-        raise SystemExit("Ollama CLI was not found. Install Ollama before running this helper.")
-
-    filename, model_name = VARIANTS[args.quantization]
-    download_dir = Path("models/ollama")
-    download_dir.mkdir(parents=True, exist_ok=True)
-
-    manifest_path = Path(
-        hf_hub_download(
-            repo_id=REPO_ID,
-            filename="quantizations/SHA256SUMS.txt",
-            local_dir=str(download_dir),
-        )
-    )
-    manifest = read_manifest(manifest_path)
+def import_variant(
+    quantization: str,
+    manifest: dict[str, str],
+    download_dir: Path,
+) -> None:
+    filename, model_name = VARIANTS[quantization]
     expected_hash = manifest.get(Path(filename).name)
     if expected_hash is None:
         raise SystemExit(
-            f"The published checksum manifest does not contain {Path(filename).name}. "
-            "Refresh the model repository and try again."
+            f"The published checksum manifest does not contain {Path(filename).name}."
         )
 
     cached_blob = (
@@ -98,17 +81,20 @@ def main() -> None:
         / "blobs"
         / f"sha256-{expected_hash}"
     )
+    downloaded_file: Path | None = None
     if cached_blob.is_file():
-        model_path = cached_blob.resolve()
-        print(f"Reusing existing Ollama cache blob: {model_path}")
+        model_path = cached_blob
+        print(f"\n[{quantization}] Reusing Ollama's cached GGUF blob.")
     else:
-        model_path = Path(
+        downloaded_file = Path(
             hf_hub_download(
                 repo_id=REPO_ID,
                 filename=filename,
                 local_dir=str(download_dir),
             )
-        ).resolve()
+        )
+        model_path = downloaded_file
+        print(f"\n[{quantization}] Downloaded {filename} through Hugging Face Hub.")
 
     actual_hash = sha256_file(model_path)
     if actual_hash != expected_hash:
@@ -116,7 +102,7 @@ def main() -> None:
             f"SHA-256 mismatch for {model_path.name}: "
             f"expected {expected_hash}, received {actual_hash}"
         )
-    print(f"Verified {model_path.name}: SHA256={actual_hash}")
+    print(f"[{quantization}] SHA-256 verified.")
 
     safe_name = model_name.replace("-", "_")
     modelfile_path = Path.home() / ".cache" / "pebblelm" / f"Modelfile.{safe_name}"
@@ -124,7 +110,7 @@ def main() -> None:
     modelfile_path.write_text(
         "\n".join(
             [
-                f"FROM {model_path}",
+                f"FROM {model_path.resolve()}",
                 "PARAMETER temperature 0.2",
                 "PARAMETER top_p 0.85",
                 "PARAMETER top_k 30",
@@ -144,7 +130,64 @@ def main() -> None:
         ["ollama", "create", model_name, "-f", str(modelfile_path)],
         check=True,
     )
-    print(f"Created {model_name}. Run it with: ollama run {model_name}")
+    print(f"[{quantization}] Created {model_name}.")
+
+    # Ollama now owns an imported copy. Remove the staging download to avoid
+    # keeping a second multi-gigabyte copy beside Ollama's model store.
+    if downloaded_file is not None:
+        downloaded_file.unlink(missing_ok=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Create local Pebble Ollama profiles with verified GGUF files."
+    )
+    parser.add_argument(
+        "quantization",
+        nargs="?",
+        choices=sorted(VARIANTS),
+        help="Create one profile (for example Q8_0).",
+    )
+    parser.add_argument(
+        "--all",
+        dest="all_variants",
+        action="store_true",
+        help="Create all six Pebble profiles.",
+    )
+    args = parser.parse_args()
+
+    if args.all_variants and args.quantization:
+        parser.error("Choose either --all or one quantization, not both.")
+    if not args.all_variants and not args.quantization:
+        parser.error("Choose one quantization or pass --all.")
+
+    if shutil.which("ollama") is None:
+        raise SystemExit(
+            "Ollama CLI was not found. Install Ollama before running this helper."
+        )
+
+    selected = list(VARIANTS) if args.all_variants else [args.quantization]
+    download_dir = Path("models/ollama")
+    download_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest_path = Path(
+        hf_hub_download(
+            repo_id=REPO_ID,
+            filename="quantizations/SHA256SUMS.txt",
+            local_dir=str(download_dir),
+        )
+    )
+    manifest = read_manifest(manifest_path)
+
+    print(f"Preparing {len(selected)} Pebble profile(s).")
+    print("Each imported model is verified against the public SHA-256 manifest.")
+    for quantization in selected:
+        import_variant(quantization, manifest, download_dir)
+
+    print("\nPebble profiles ready:")
+    for quantization in selected:
+        model_name = VARIANTS[quantization][1]
+        print(f"  ollama run {model_name}")
 
 
 if __name__ == "__main__":
