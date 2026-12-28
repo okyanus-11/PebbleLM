@@ -19,7 +19,9 @@ EXPECTED_GGUF = {
     "quantizations/pebble1.0-Q8_0.gguf",
 }
 EXPECTED_CHECKSUM_NAMES = {Path(name).name for name in EXPECTED_GGUF}
-EXPECTED_RUNTIME_FILES = {"system", "template", "params"}
+EXPECTED_RUNTIME_FILES = {"ollama-config/system", "ollama-config/template", "ollama-config/params"}
+EXPECTED_LICENSE_FILE = "licenses/LICENSE-Apache-2.0.txt"
+FORBIDDEN_OLLAMA_ROOT_LAYERS = {"LICENSE", "system", "template", "params"}
 EXPECTED_RELEASE_DOCS = {
     "quantizations/README.md",
     "quantizations/SHA256SUMS.txt",
@@ -32,10 +34,17 @@ def main() -> None:
     files = set(api.list_repo_files(repo_id=REPO_ID, repo_type="model"))
 
     missing = (
-        EXPECTED_GGUF | EXPECTED_RUNTIME_FILES | EXPECTED_RELEASE_DOCS
+        EXPECTED_GGUF | EXPECTED_RUNTIME_FILES | EXPECTED_RELEASE_DOCS | {EXPECTED_LICENSE_FILE}
     ) - files
     if missing:
         raise SystemExit(f"Missing Hugging Face release files: {sorted(missing)}")
+
+    unexpected_root_layers = FORBIDDEN_OLLAMA_ROOT_LAYERS & files
+    if unexpected_root_layers:
+        raise SystemExit(
+            "Auxiliary files must stay out of the direct Ollama manifest root: "
+            f"{sorted(unexpected_root_layers)}"
+        )
 
     actual_gguf = {name for name in files if name.lower().endswith(".gguf")}
     if actual_gguf != EXPECTED_GGUF:
@@ -73,12 +82,12 @@ def main() -> None:
             raise SystemExit(f"Invalid SHA-256 value for {name}: {digest}")
         print(f"VERIFIED SHA256 entry: {name} {digest}")
 
-    for name in sorted(EXPECTED_GGUF | EXPECTED_RUNTIME_FILES | EXPECTED_RELEASE_DOCS):
+    for name in sorted(EXPECTED_GGUF | EXPECTED_RUNTIME_FILES | EXPECTED_RELEASE_DOCS | {EXPECTED_LICENSE_FILE}):
         print(f"VERIFIED https://huggingface.co/{REPO_ID}/blob/main/{name}")
 
     print(
         "Hugging Face release inventory is complete: six GGUFs, six checksums, "
-        "Ollama system/template/params, and quantization docs."
+        "nested Ollama profile files, retained upstream license text, and quantization docs; no root-level auxiliary layers."
     )
 
 
