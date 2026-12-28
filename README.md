@@ -128,7 +128,7 @@ ollama run hf.co/okyanus-11/PebbleLM:Q6_K
 ollama run hf.co/okyanus-11/PebbleLM:Q8_0
 ```
 
-The Hugging Face repository keeps Pebble's `system`, `template`, and `params` files under `ollama-config/`, and the upstream Apache license under `licenses/`. They remain available without becoming extra root-level layers in Ollama's direct-import manifest. The bare `hf.co` command uses the GGUF-embedded chat template and Ollama defaults; use the local helper below to apply Pebble's full system prompt and sampling settings.
+The Hugging Face repository publishes Pebble's `system` prompt at the root so direct `hf.co` imports receive the correct identity. The custom `template` and `params` files remain under `ollama-config/`, and the Apache license stays under `licenses/`, outside the direct-import manifest's root layers. The local helper additionally applies Pebble's full template and sampling settings.
 
 **Ollama download issue:** Some Ollama builds can report `http: no Location header in response` after the main model blob reaches 100%. This matches an upstream Ollama registry-download bug tracked in [ollama/ollama#20912](https://github.com/ollama/ollama/issues/20912), with a proposed fix in [ollama/ollama#20939](https://github.com/ollama/ollama/pull/20939). The error is in Ollama's handling of a direct HTTP 200 response, not proof that the Pebble file is corrupt.
 
