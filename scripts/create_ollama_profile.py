@@ -91,13 +91,24 @@ def main() -> None:
             "Refresh the model repository and try again."
         )
 
-    model_path = Path(
-        hf_hub_download(
-            repo_id=REPO_ID,
-            filename=filename,
-            local_dir=str(download_dir),
-        )
-    ).resolve()
+    cached_blob = (
+        Path.home()
+        / ".ollama"
+        / "models"
+        / "blobs"
+        / f"sha256-{expected_hash}"
+    )
+    if cached_blob.is_file():
+        model_path = cached_blob.resolve()
+        print(f"Reusing existing Ollama cache blob: {model_path}")
+    else:
+        model_path = Path(
+            hf_hub_download(
+                repo_id=REPO_ID,
+                filename=filename,
+                local_dir=str(download_dir),
+            )
+        ).resolve()
 
     actual_hash = sha256_file(model_path)
     if actual_hash != expected_hash:
