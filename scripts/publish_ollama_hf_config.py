@@ -71,7 +71,7 @@ def main():
     for name, content in files.items():
         api.upload_file(
             path_or_fileobj=content.encode("utf-8"),
-            path_in_repo=f"{CONFIG_DIR}/{name}",
+            path_in_repo=(name if name == "system" else f"{CONFIG_DIR}/{name}"),
             repo_id=REPO_ID,
             repo_type="model",
             commit_message="Strengthen Pebble identity and factual provenance config",
@@ -80,10 +80,11 @@ def main():
     # Root-level auxiliary files become extra OCI layers in the Hub's
     # generated Ollama manifest. Older Ollama clients can fail when those
     # small blobs are served directly with HTTP 200 instead of a redirect.
-    # Keep the files publicly available under ollama-config/ but remove the
-    # root names that Ollama auto-detects.
+    # Keep the system prompt at the repository root because Ollama reads
+    # it as the direct-import identity prompt. Keep license/template/params
+    # out of the root manifest to avoid unnecessary auxiliary download layers.
     existing = set(api.list_repo_files(repo_id=REPO_ID, repo_type="model"))
-    for legacy_path in ("LICENSE", "system", "template", "params"):
+    for legacy_path in ("LICENSE", "template", "params"):
         if legacy_path in existing:
             api.delete_file(
                 path_in_repo=legacy_path,
