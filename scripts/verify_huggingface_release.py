@@ -57,7 +57,7 @@ def main() -> None:
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        match = re.fullmatch(r"([0-9a-fA-F]{64})\\s+(.+)", line)
+        match = re.fullmatch(r"([0-9a-fA-F]{64})\s+(.+)", line)
         if not match:
             raise SystemExit(f"Malformed SHA-256 manifest entry: {line!r}")
         entries[match.group(2)] = match.group(1).lower()
