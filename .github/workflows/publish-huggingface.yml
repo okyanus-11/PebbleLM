@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "huggingface/**"
+      - "quantizations/**"
       - "spaces/**"
       - "evaluation/**"
       - "docs/**"
@@ -14,6 +15,7 @@ on:
       - "CHANGELOG.md"
       - "scripts/publish_ollama_hf_config.py"
       - "scripts/publish_huggingface_assets.py"
+      - "scripts/verify_huggingface_release.py"
       - ".github/workflows/publish-huggingface.yml"
   workflow_dispatch:
 
@@ -41,8 +43,10 @@ jobs:
 
       - name: Prepare model-repository files
         run: |
-          mkdir hf-export
+          mkdir -p hf-export/quantizations
           cp huggingface/README.md hf-export/README.md
+          cp quantizations/README.md hf-export/quantizations/README.md
+          cp quantizations/SHA256SUMS.txt hf-export/quantizations/SHA256SUMS.txt
           cp THIRD_PARTY_NOTICES.md hf-export/THIRD_PARTY_NOTICES.md
           cp LICENSE hf-export/LICENSE-PebbleLM
           cp CHANGELOG.md hf-export/CHANGELOG.md
@@ -69,6 +73,12 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python scripts/publish_ollama_hf_config.py
+
+      - name: Verify all six GGUFs, checksums, and Ollama config on Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python scripts/verify_huggingface_release.py
 
       - name: Publish evaluation dataset and project announcement
         env:
