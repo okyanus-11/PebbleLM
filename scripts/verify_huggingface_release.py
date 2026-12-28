@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Verify the six GGUF files and Ollama config exist in the public HF repo."""
+"""Verify every expected GGUF and Ollama config in the public Hugging Face repo."""
 
 from __future__ import annotations
 
-from huggingface_hub import HfApi
+import re
+from pathlib import Path
+
+from huggingface_hub import HfApi, hf_hub_download
 
 REPO_ID = "okyanus-11/PebbleLM"
 
@@ -15,14 +18,22 @@ EXPECTED_GGUF = {
     "quantizations/pebble1.0-Q6_K.gguf",
     "quantizations/pebble1.0-Q8_0.gguf",
 }
+EXPECTED_CHECKSUM_NAMES = {Path(name).name for name in EXPECTED_GGUF}
 EXPECTED_RUNTIME_FILES = {"system", "template", "params"}
+EXPECTED_RELEASE_DOCS = {
+    "quantizations/README.md",
+    "quantizations/SHA256SUMS.txt",
+}
+
 
 def main() -> None:
     api = HfApi()
     api.whoami()
     files = set(api.list_repo_files(repo_id=REPO_ID, repo_type="model"))
 
-    missing = (EXPECTED_GGUF | EXPECTED_RUNTIME_FILES) - files
+    missing = (
+        EXPECTED_GGUF | EXPECTED_RUNTIME_FILES | EXPECTED_RELEASE_DOCS
+    ) - files
     if missing:
         raise SystemExit(f"Missing Hugging Face release files: {sorted(missing)}")
 
@@ -33,10 +44,42 @@ def main() -> None:
             f"Expected {sorted(EXPECTED_GGUF)}, found {sorted(actual_gguf)}"
         )
 
-    for name in sorted(EXPECTED_GGUF | EXPECTED_RUNTIME_FILES):
+    manifest_path = Path(
+        hf_hub_download(
+            repo_id=REPO_ID,
+            filename="quantizations/SHA256SUMS.txt",
+            repo_type="model",
+            local_dir=".hf-release-verify",
+        )
+    )
+    entries: dict[str, str] = {}
+    for line in manifest_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = re.fullmatch(r"([0-9a-fA-F]{64})\\s+(.+)", line)
+        if not match:
+            raise SystemExit(f"Malformed SHA-256 manifest entry: {line!r}")
+        entries[match.group(2)] = match.group(1).lower()
+
+    if set(entries) != EXPECTED_CHECKSUM_NAMES:
+        raise SystemExit(
+            "The Hugging Face checksum manifest does not contain exactly six "
+            f"GGUF entries: {sorted(entries)}"
+        )
+
+    for name, digest in sorted(entries.items()):
+        if re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            raise SystemExit(f"Invalid SHA-256 value for {name}: {digest}")
+        print(f"VERIFIED SHA256 entry: {name} {digest}")
+
+    for name in sorted(EXPECTED_GGUF | EXPECTED_RUNTIME_FILES | EXPECTED_RELEASE_DOCS):
         print(f"VERIFIED https://huggingface.co/{REPO_ID}/blob/main/{name}")
 
-    print("Hugging Face release inventory is complete: six GGUFs and three Ollama config files.")
+    print(
+        "Hugging Face release inventory is complete: six GGUFs, six checksums, "
+        "Ollama system/template/params, and quantization docs."
+    )
 
 
 if __name__ == "__main__":
