@@ -1,6 +1,7 @@
 from huggingface_hub import HfApi
 
 REPO_ID = "okyanus-11/PebbleLM"
+CONFIG_DIR = "ollama-config"
 
 # Keep this file authoritative for both direct Hugging Face Ollama runs
 # and the repository's local Modelfile. Facts below describe the published
@@ -70,12 +71,28 @@ def main():
     for name, content in files.items():
         api.upload_file(
             path_or_fileobj=content.encode("utf-8"),
-            path_in_repo=name,
+            path_in_repo=f"{CONFIG_DIR}/{name}",
             repo_id=REPO_ID,
             repo_type="model",
             commit_message="Strengthen Pebble identity and factual provenance config",
         )
         print(f"Uploaded {name}")
+    # Root-level auxiliary files become extra OCI layers in the Hub's
+    # generated Ollama manifest. Older Ollama clients can fail when those
+    # small blobs are served directly with HTTP 200 instead of a redirect.
+    # Keep the files publicly available under ollama-config/ but remove the
+    # root names that Ollama auto-detects.
+    existing = set(api.list_repo_files(repo_id=REPO_ID, repo_type="model"))
+    for legacy_path in ("LICENSE", "system", "template", "params"):
+        if legacy_path in existing:
+            api.delete_file(
+                path_in_repo=legacy_path,
+                repo_id=REPO_ID,
+                repo_type="model",
+                commit_message="Remove auxiliary root layer from direct Ollama manifest",
+            )
+            print(f"Removed legacy root layer: {legacy_path}")
+
     print("\nPublished verified Ollama configuration to", REPO_ID)
     print("Refresh locally with:")
     print("ollama rm hf.co/okyanus-11/PebbleLM")
