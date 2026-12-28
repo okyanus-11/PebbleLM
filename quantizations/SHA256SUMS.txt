@@ -1,0 +1,6 @@
+# SHA-256 checksums for PebbleLM GGUF quantizations
+24e296de3557d6f0147407c4ccb600fbc0c10595833008bb3238dc97453f6c13  pebble1.0-Q3_K_M.gguf
+316cb14755dff9f2bf5173058de9bebd7ec7931cb6355a81090b9de2682a2770  pebble1.0-Q5_K_M.gguf
+bb571e3a3b1f2a138b1d0e153d49c9ae160a3e2b7c8eae1f8c253991ae38646d  pebble1.0-Q5_K_S.gguf
+9cecd44126faec293072e6ebc2a0e1a0221350b4117da0d7b2b942364b788ee7  pebble1.0-Q6_K.gguf
+df7d10ccab7b30ad713481b88531734ad61da7728b58d04f5d03c40017b8ea20  pebble1.0-Q8_0.gguf
