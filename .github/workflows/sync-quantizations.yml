@@ -22,8 +22,9 @@ jobs:
       - name: Check out main
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
-          lfs: true
+          lfs: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
