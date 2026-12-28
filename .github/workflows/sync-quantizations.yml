@@ -1,6 +1,10 @@
 name: Sync PebbleLM GGUF quantizations to GitHub LFS
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-quantizations.yml"
   workflow_dispatch:
 
 permissions:
