@@ -34,7 +34,7 @@ jobs:
           from html.parser import HTMLParser
           readme = Path("spaces/pebblelm-showcase/README.md").read_text(encoding="utf-8")
           html = Path("spaces/pebblelm-showcase/index.html").read_text(encoding="utf-8")
-          assert readme.startswith("---\\n"), "README must start with YAML front matter"
+          assert readme.startswith("---"), "README must start with YAML front matter"
           assert "sdk: static" in readme
           assert "app_file: index.html" in readme
           expected = ["pebble1.0-Q3_K_M.gguf", "pebble1.0.gguf", "pebble1.0-Q5_K_S.gguf", "pebble1.0-Q5_K_M.gguf", "pebble1.0-Q6_K.gguf", "pebble1.0-Q8_0.gguf"]
@@ -59,8 +59,6 @@ jobs:
           fi
           set -euo pipefail
           hf auth whoami
-          hf upload okyanus-11/PebbleLM-Showcase spaces/pebblelm-showcase . \\
-            --repo-type space \\
-            --commit-message "Deploy static PebbleLM quantization library from ${GITHUB_SHA::7}"
+          hf upload okyanus-11/PebbleLM-Showcase spaces/pebblelm-showcase . --repo-type space --commit-message "Deploy static PebbleLM quantization library from ${GITHUB_SHA::7}"
           hf spaces wait okyanus-11/PebbleLM-Showcase --timeout 15m
           hf spaces info okyanus-11/PebbleLM-Showcase
