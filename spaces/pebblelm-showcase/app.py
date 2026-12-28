@@ -12,7 +12,7 @@ from huggingface_hub import hf_hub_download
 
 MODEL_REPO = "okyanus-11/PebbleLM"
 CONTEXT_SIZE = 4096
-THREADS = max(1, min(6, os.cpu_count() or 2))
+THREADS = max(1, min(2, os.cpu_count() or 2))
 
 SYSTEM_PROMPT = """You are Pebble, the assistant identity used by the PebbleLM project, maintained by Okyanus-11.
 Be helpful, clear, honest, and concise. You are a compact Qwen2.5-1.5B-Instruct model and can make mistakes.

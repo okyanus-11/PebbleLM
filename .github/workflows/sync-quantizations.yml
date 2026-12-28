@@ -1,0 +1,128 @@
+name: Sync PebbleLM GGUF quantizations to GitHub LFS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pebblelm-quantization-lfs-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Hugging Face Hub client
+        run: python -m pip install --upgrade huggingface_hub
+
+      - name: Download and verify the five public GGUFs
+        run: |
+          python - <<'PY'
+          from __future__ import annotations
+          import hashlib
+          import re
+          from pathlib import Path
+          from huggingface_hub import hf_hub_download
+
+          repo = "okyanus-11/PebbleLM"
+          expected = {
+              "pebble1.0-Q3_K_M.gguf",
+              "pebble1.0-Q5_K_S.gguf",
+              "pebble1.0-Q5_K_M.gguf",
+              "pebble1.0-Q6_K.gguf",
+              "pebble1.0-Q8_0.gguf",
+          }
+          manifest_path = Path(hf_hub_download(
+              repo_id=repo,
+              filename="quantizations/SHA256SUMS.txt",
+              repo_type="model",
+              local_dir=".",
+          ))
+          manifest = {}
+          for line in manifest_path.read_text(encoding="utf-8").splitlines():
+              line = line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              match = re.fullmatch(r"([0-9a-fA-F]{64})\s+(.+)", line)
+              if not match:
+                  raise SystemExit(f"Malformed SHA256SUMS line: {line!r}")
+              manifest[match.group(2)] = match.group(1).lower()
+          if set(manifest) != expected:
+              raise SystemExit(
+                  f"Manifest entries do not match the five expected files: {sorted(manifest)}"
+              )
+
+          total = 0
+          for filename in sorted(expected):
+              local_path = Path(hf_hub_download(
+                  repo_id=repo,
+                  filename=f"quantizations/{filename}",
+                  repo_type="model",
+                  local_dir=".",
+              ))
+              size = local_path.stat().st_size
+              if size <= 0 or size >= 1_900_000_000:
+                  raise SystemExit(f"Unexpected file size for {filename}: {size}")
+              digest = hashlib.sha256()
+              with local_path.open("rb") as handle:
+                  for chunk in iter(lambda: handle.read(8 * 1024 * 1024), b""):
+                      digest.update(chunk)
+              actual = digest.hexdigest()
+              if actual != manifest[filename]:
+                  raise SystemExit(
+                      f"SHA-256 mismatch for {filename}: expected {manifest[filename]}, got {actual}"
+                  )
+              total += size
+              print(f"VERIFIED {filename}: {size:,} bytes SHA256={actual}")
+          print(f"All five GGUF files verified. Total download: {total:,} bytes.")
+          PY
+
+      - name: Configure Git LFS
+        run: |
+          git lfs version
+          git lfs install
+          git lfs track "quantizations/*.gguf"
+          git add .gitattributes quantizations/README.md quantizations/SHA256SUMS.txt quantizations/*.gguf
+          git lfs ls-files
+
+      - name: Commit and push GGUF files
+        run: |
+          if git diff --cached --quiet; then
+            echo "All five quantizations are already synchronized to GitHub."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add five PebbleLM GGUF quantizations to Git LFS"
+          git push origin HEAD:main
+
+      - name: Verify GitHub LFS pointers
+        run: |
+          git lfs ls-files
+          python - <<'PY'
+          from pathlib import Path
+          expected = {
+              "pebble1.0-Q3_K_M.gguf",
+              "pebble1.0-Q5_K_S.gguf",
+              "pebble1.0-Q5_K_M.gguf",
+              "pebble1.0-Q6_K.gguf",
+              "pebble1.0-Q8_0.gguf",
+          }
+          paths = {p.name for p in Path("quantizations").glob("*.gguf")}
+          if paths != expected:
+              raise SystemExit(f"Missing or unexpected GGUF files after push: {sorted(paths)}")
+          print("All five GGUF files are present in the Git checkout.")
+          PY
