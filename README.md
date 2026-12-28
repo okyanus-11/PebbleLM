@@ -115,16 +115,32 @@ python -m pebble chat-base --model models/quantizations/pebble1.0-Q6_K.gguf
 
 The five new files are quantizations of the upstream BF16 checkpoint, not separately trained or fine-tuned PebbleLM models. See the [model card](huggingface/README.md) and [quantization manifest](quantizations/README.md).
 
-### Run a quantization with Ollama
+### Run any quantization with Ollama
 
-The GGUF files contain Qwen2.5-1.5B-Instruct weights. **Pebble's name and assistant behavior are supplied by a runtime system prompt, not embedded through PebbleLM fine-tuning.** For a local Q3_K_M profile, download the file into this repository's `quantizations/` directory, then run:
+You can import a published variant directly from Hugging Face:
 
 ```bash
-ollama create pebble-q3 -f Modelfile.q3
+ollama run hf.co/okyanus-11/PebbleLM:Q3_K_M
+ollama run hf.co/okyanus-11/PebbleLM:Q4_K_S
+ollama run hf.co/okyanus-11/PebbleLM:Q5_K_S
+ollama run hf.co/okyanus-11/PebbleLM:Q5_K_M
+ollama run hf.co/okyanus-11/PebbleLM:Q6_K
+ollama run hf.co/okyanus-11/PebbleLM:Q8_0
+```
+
+The Hub repository publishes `system`, `template`, and `params` files for Pebble's runtime identity and sampling configuration. These settings do not change or fine-tune the GGUF weights.
+
+**Ollama download issue:** Some Ollama builds can report `http: no Location header in response` after the main model blob reaches 100%. This matches an upstream Ollama registry-download bug tracked in [ollama/ollama#20912](https://github.com/ollama/ollama/issues/20912), with a proposed fix in [ollama/ollama#20939](https://github.com/ollama/ollama/pull/20939). The error is in Ollama's handling of a direct HTTP 200 response, not proof that the Pebble file is corrupt.
+
+For a reliable local import on an affected build, run the helper from the repository root:
+
+```bash
+python -m pip install -U huggingface_hub
+python scripts/create_ollama_profile.py Q3_K_M
 ollama run pebble-q3
 ```
 
-The checked-in [Modelfile.q3](Modelfile.q3) applies the Pebble identity and accurate model-provenance instructions to the local GGUF. The default [Modelfile](Modelfile) provides the corresponding profile for the Q4_K_S model.
+The helper supports all six variants, downloads the chosen GGUF, verifies its SHA-256 against the release manifest, and creates a local Ollama profile. Change the argument to `Q4_K_S`, `Q5_K_S`, `Q5_K_M`, `Q6_K`, or `Q8_0` to create the corresponding model. See [the quantization manifest](quantizations/README.md).
 
 ### 4. Start chatting
 
