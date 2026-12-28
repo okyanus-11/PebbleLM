@@ -1,6 +1,5 @@
 ---
 license: apache-2.0
-license_link: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/LICENSE
 pipeline_tag: text-generation
 base_model: Qwen/Qwen2.5-1.5B-Instruct
 tags:
@@ -58,7 +57,7 @@ The five additional variants were quantized from the upstream Qwen2.5-1.5B-Instr
 
 ## Pebble identity and Ollama
 
-The GGUF files contain the underlying Qwen2.5-1.5B-Instruct weights. They do **not** contain a PebbleLM fine-tune or a learned Pebble identity. When Pebble answers as Pebble, that identity is supplied by a runtime system prompt. The Hub repository publishes Ollama's `system`, `template`, and `params` files for this purpose. These files configure runtime behavior; they do not modify or retrain the GGUF weights.
+The GGUF files contain the underlying Qwen2.5-1.5B-Instruct weights. They do **not** contain a PebbleLM fine-tune or a learned Pebble identity. When Pebble answers as Pebble, that identity is supplied by a runtime system prompt. The Ollama profile files are retained under `ollama-config/` for local profile creation. They are intentionally not placed at the repository root: the Hub turns root-level auxiliary files into extra download layers, and affected Ollama versions can fail on Hugging Face's direct HTTP 200 responses. A bare `hf.co` import uses the chat template embedded in the GGUF and Ollama's defaults; the local helper applies the complete Pebble system prompt and sampling settings.
 
 ### Direct Hugging Face import
 
@@ -127,7 +126,7 @@ A small [evaluation prompt dataset](https://huggingface.co/datasets/okyanus-11/P
 
 ## License and attribution
 
-The model weights in this repository are distributed under the upstream **Apache License 2.0**. The Apache-2.0 license text is provided as LICENSE; the original PebbleLM application code has a separate MIT license, provided as LICENSE-PebbleLM.
+The model weights in this repository are distributed under the upstream **Apache License 2.0**. The complete upstream license text is provided at [licenses/LICENSE-Apache-2.0.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/licenses/LICENSE-Apache-2.0.txt). The original PebbleLM application code has a separate MIT license, provided as LICENSE-PebbleLM.
 
 - Upstream model card: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
 - Upstream GGUF repository: https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF
