@@ -19,6 +19,8 @@ jobs:
           cache: pip
       - name: Install project
         run: python -m pip install -e ".[dev]"
+      - name: Compile release and Ollama helper scripts
+        run: python -m py_compile scripts/create_ollama_profile.py scripts/verify_huggingface_release.py scripts/publish_ollama_hf_config.py scripts/publish_huggingface_assets.py
       - name: Run test suite
         run: python -m pytest
       - name: Validate the static Hugging Face Space
