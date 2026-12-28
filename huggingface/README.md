@@ -56,6 +56,20 @@ The model repository provides six interchangeable GGUF files for the same Qwen2.
 
 The five additional variants were quantized from the upstream Qwen2.5-1.5B-Instruct BF16 checkpoint. They are storage/precision alternatives of the same upstream weights, not separately trained or fine-tuned PebbleLM models. SHA-256 checksums are in [quantizations/SHA256SUMS.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/quantizations/SHA256SUMS.txt).
 
+## Pebble identity and Ollama
+
+The GGUF files contain the underlying Qwen2.5-1.5B-Instruct weights. They do **not** contain a PebbleLM fine-tune or a learned Pebble identity. When Pebble answers as Pebble, that identity is supplied by a runtime `SYSTEM` prompt. The Hub's Ollama configuration files (`system`, `template`, and `params`) provide that runtime configuration for compatible direct Ollama imports. This changes the assistant's configured behavior; it does not modify or retrain the GGUF weights.
+
+For a manual local Q3_K_M import, download the Q3 file and use the repository's [Modelfile.q3](https://github.com/okyanus-11/PebbleLM/blob/main/Modelfile.q3):
+
+```bash
+hf download okyanus-11/PebbleLM quantizations/pebble1.0-Q3_K_M.gguf --local-dir .
+ollama create pebble-q3 -f Modelfile.q3
+ollama run pebble-q3
+```
+
+For Q4_K_S, see the root [Modelfile](https://github.com/okyanus-11/PebbleLM/blob/main/Modelfile). If a direct `hf.co` import fails in a particular Ollama version, the local Modelfile route avoids relying on that remote import path.
+
 Download a variant using Python, without the Hugging Face CLI:
 
 ```python
