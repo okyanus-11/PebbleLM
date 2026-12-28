@@ -1,99 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PebbleLM: a small, local-first language-model project by Okyanus-11.">
-  <title>PebbleLM | Local AI, made approachable</title>
-  <style>
-    :root { color-scheme: dark; --bg:#0b1020; --panel:#121a2d; --line:#26334d; --muted:#aab6cc; --text:#f4f7ff; --accent:#8db4ff; }
-    * { box-sizing:border-box; }
-    body { margin:0; font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif; background:radial-gradient(ellipse at 15% 0%,#1a2d50 0,transparent 42%),var(--bg); color:var(--text); }
-    main { width:min(100% - 32px,960px); margin:0 auto; padding:64px 0 48px; }
-    .eyebrow { color:var(--accent); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem; }
-    h1 { font-size:clamp(2.8rem,8vw,5.4rem); line-height:1; letter-spacing:-.06em; margin:14px 0; }
-    h2 { margin:0 0 12px; font-size:1.35rem; }
-    p { color:var(--muted); margin:0 0 14px; }
-    .lead { font-size:1.2rem; max-width:680px; }
-    .actions { display:flex; flex-wrap:wrap; gap:12px; margin:28px 0 42px; }
-    a.button { display:inline-block; padding:11px 17px; border-radius:12px; border:1px solid var(--line); color:var(--text); text-decoration:none; font-weight:650; background:var(--panel); }
-    a.primary { background:#dce8ff; color:#101a2d; border-color:#dce8ff; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
-    section,.card { background:rgba(18,26,45,.88); border:1px solid var(--line); border-radius:18px; padding:22px; }
-    section { margin:16px 0; }
-    .card h2 { font-size:1.08rem; }
-    .tag { display:inline-block; margin:4px 5px 0 0; padding:4px 9px; border:1px solid var(--line); border-radius:99px; color:#d7e4ff; font-size:.82rem; }
-    .notice { border-left:3px solid var(--accent); padding:12px 16px; background:#111c31; border-radius:0 10px 10px 0; }
-    ul { color:var(--muted); padding-left:20px; margin-bottom:0; }
-    footer { color:var(--muted); font-size:.9rem; padding-top:20px; }
-    a { color:var(--accent); }
-    @media(max-width:560px){ main{padding-top:42px;} section,.card{padding:18px;} }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e13">
+<meta name="description" content="Choose and download a PebbleLM GGUF quantization.">
+<title>PebbleLM | Quantization Library</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e13;--panel:#121a28;--line:#29364a;--text:#edf1f8;--muted:#97a4b8;--accent:#aab5ff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#1e2b4d 0,transparent 42%),var(--bg);color:var(--text)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(100% - 32px,1080px);margin:auto;padding:25px 0 45px}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:7px 0 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #45537c;border-radius:13px;background:#192541;color:#d5dcff;font-size:23px;font-weight:800}
+.brand strong{display:block;font-size:17px}.brand small{display:block;margin-top:3px;color:#8c9ab1;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+nav{display:flex;flex-wrap:wrap;gap:15px;font-size:12px}.hero{padding:54px 0 30px;max-width:760px}.eyebrow{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,60px);letter-spacing:-.06em;line-height:1.02;margin:12px 0 16px}.lead{color:var(--muted);font-size:16px;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.chip{padding:7px 10px;border:1px solid var(--line);border-radius:99px;background:#121a28;color:#c9d2e5;font-size:11px}
+h2{font-size:19px;letter-spacing:-.03em;margin:0 0 6px}.sub{color:var(--muted);font-size:12px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,#172238,#111923);min-width:0}
+.card.base{border-color:#6575b7}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}.variant{font-weight:800;font-size:17px}
+.tag{font-size:9px;text-transform:uppercase;letter-spacing:.1em;padding:5px 8px;border:1px solid #3a4967;border-radius:99px;color:#c9d3ef}.small{color:#8ed9bf;border-color:#386050}.big{color:#edcc96;border-color:#645337}
+.size{font-size:22px;font-weight:750;margin-top:16px}.hint{color:var(--muted);font-size:10px;margin:3px 0 15px}
+.btn{display:inline-flex;justify-content:center;align-items:center;width:100%;min-height:40px;border:1px solid #6576ba;border-radius:9px;background:#8191eb;color:#0c1430;font-size:11px;font-weight:800}
+.selector{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:end;margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#121a28}
+label{display:block;color:#d6deed;font-size:11px;font-weight:700;margin-bottom:7px}select{width:100%;padding:12px;border:1px solid #3b4a65;border-radius:9px;background:#0e1521;color:var(--text);font:inherit;font-size:12px}
+.selector .btn{width:185px}.notice{margin-top:20px;padding:15px 17px;border-left:3px solid #8da0ff;border-radius:0 10px 10px 0;background:#172239;color:#b8c4d9;font-size:12px;line-height:1.7}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.info article{padding:17px;border:1px solid var(--line);border-radius:13px;background:#111923}.info h3{margin:0 0 7px;font-size:13px}.info p,.info li{color:var(--muted);font-size:11px;line-height:1.7}.info ul{padding-left:18px}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:#8491a7;font-size:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start;flex-direction:column}.selector{grid-template-columns:1fr}.selector .btn{width:100%}}
+@media(max-width:520px){.wrap{width:min(100% - 22px,1080px);padding-top:15px}.hero{padding-top:38px}.grid,.info{grid-template-columns:1fr}.card{padding:16px}}
+</style>
 </head>
-<body>
+<body><div class="wrap">
+<header><div class="brand"><div class="mark">p</div><div><strong>PebbleLM</strong><small>Okyanus-11 · Model library</small></div></div>
+<nav><a href="https://huggingface.co/okyanus-11/PebbleLM">Model repository ↗</a><a href="https://github.com/okyanus-11/PebbleLM">GitHub ↗</a><a href="https://huggingface.co/okyanus-11/PebbleLM/blob/main/quantizations/SHA256SUMS.txt">Checksums ↗</a></nav></header>
 <main>
-  <div class="eyebrow">Okyanus-11 · Open source</div>
-  <h1>🪨 PebbleLM</h1>
-  <p class="lead">A small, local-first language-model project exploring practical offline AI, model tooling, and hands-on machine-learning experiments.</p>
-  <div class="actions">
-    <a class="button primary" href="https://huggingface.co/okyanus-11/PebbleLM">Explore the model</a>
-    <a class="button" href="https://github.com/okyanus-11/PebbleLM">View source code</a>
-    <a class="button" href="https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval">Evaluation prompts</a>
-  </div>
-
-  <div class="grid">
-    <article class="card">
-      <h2>💬 Local assistant</h2>
-      <p>Run a compact chat model on your own computer, with a terminal interface, local memory, and document retrieval.</p>
-    </article>
-    <article class="card">
-      <h2>🧪 Model lab</h2>
-      <p>Explore a separate NumPy Transformer implementation, corpus preparation, training experiments, evaluation, and quantization.</p>
-    </article>
-    <article class="card">
-      <h2>⚡ CPU-first</h2>
-      <p>The default chat configuration targets CPU inference and is designed for practical experimentation on consumer hardware.</p>
-    </article>
-  </div>
-
-  <section>
-    <h2>What is Pebble 1.0?</h2>
-    <p>The published chat weights are a Q4_K_S GGUF quantization of Qwen2.5-1.5B-Instruct. The original model was developed by the Qwen team at Alibaba Cloud and distributed in GGUF format by bartowski.</p>
-    <p class="notice">Transparency matters: Okyanus-11 maintains the PebbleLM application and project code, but did not train or fine-tune the published Qwen weights. The model card documents the provenance and licenses.</p>
-    <div>
-      <span class="tag">GGUF</span><span class="tag">Q4_K_S</span><span class="tag">1.5B parameters</span><span class="tag">CPU inference</span><span class="tag">Offline use</span>
-    </div>
-  </section>
-
-  <section>
-    <h2>Get started locally</h2>
-    <p>Requires Python 3.10+ and approximately 1 GB of free disk space for the default model, plus the application environment.</p>
-    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#080d18;border:1px solid var(--line);padding:16px;border-radius:12px;color:#dce8ff">git clone https://github.com/okyanus-11/PebbleLM.git
-cd PebbleLM
-python -m venv .venv
-python -m pip install -e ".[runtime]"
-python -m pebble download-base
-python -m pebble chat-base</pre>
-    <p>Once downloaded, the local chat path can run without sending prompts to a hosted inference API. See the repository README for Windows activation instructions and more options.</p>
-  </section>
-
-  <section>
-    <h2>Evaluation and transparency</h2>
-    <p>An external WeightForge ARC-Challenge run recorded 44.5% accuracy over 1,172 samples. This is an initial result, not a controlled comparison against the upstream Qwen checkpoint.</p>
-    <p><a href="https://weightforge.ai/r/j5k-esygwxuiWzaojIoCcQ">Read the external evaluation report</a> · <a href="https://github.com/okyanus-11/PebbleLM/blob/main/BENCHMARKS.md">Read the benchmark notes</a></p>
-    <p>The separate 20-prompt evaluation set is a small smoke-test resource, not a standardized benchmark.</p>
-  </section>
-
-  <section>
-    <h2>Try it, inspect it, improve it</h2>
-    <ul>
-      <li><a href="https://huggingface.co/okyanus-11/PebbleLM">Hugging Face model repository</a></li>
-      <li><a href="https://github.com/okyanus-11/PebbleLM">GitHub source and issue tracker</a></li>
-      <li><a href="https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval">Evaluation prompt dataset</a></li>
-      <li><a href="https://github.com/okyanus-11/PebbleLM/blob/main/docs/PEBBLELM_LAUNCH_ARTICLE.md">Technical introduction</a></li>
-    </ul>
-  </section>
-  <footer>Built and maintained by Okyanus-11. This is a static project showcase, not a hosted chat or inference service.</footer>
-</main>
-</body>
-</html>
+<section class="hero"><div class="eyebrow">Six GGUF builds · one checkpoint</div><h1>Choose your Pebble.</h1><p class="lead">Compare the available PebbleLM quantizations and download the one that best matches your device's storage and memory. Each option uses the same Qwen2.5-1.5B-Instruct weights at a different quantization level.</p><div class="chips"><span class="chip">Qwen2.5 · 1.5B</span><span class="chip">GGUF format</span><span class="chip">CPU-friendly local runtime</span><span class="chip">Free static showcase</span></div></section>
+<section><h2>Available quantizations</h2><p class="sub">All six files are hosted in the public model repository. Sizes are approximate decimal units.</p>
+<div class="grid">
+<article class="card"><div class="top"><span class="variant">Q3_K_M</span><span class="tag small">Smallest</span></div><div class="size">824 MB</div><p class="hint">Smaller than the Q4 default</p><a class="btn" href="https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q3_K_M.gguf?download=true">Download GGUF</a></article>
+<article class="card base"><div class="top"><span class="variant">Q4_K_S</span><span class="tag">Original default</span></div><div class="size">940 MB</div><p class="hint">Existing Pebble 1.0 release</p><a class="btn" href="https://huggingface.co/okyanus-11/PebbleLM/resolve/main/pebble1.0.gguf?download=true">Download GGUF</a></article>
+<article class="card"><div class="top"><span class="variant">Q5_K_S</span><span class="tag big">Larger</span></div><div class="size">1.10 GB</div><p class="hint">Higher precision than Q4_K_S</p><a class="btn" href="https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q5_K_S.gguf?download=true">Download GGUF</a></article>
+<article class="card"><div class="top"><span class="variant">Q5_K_M</span><span class="tag big">Larger</span></div><div class="size">1.13 GB</div><p class="hint">Higher precision than Q4_K_S</p><a class="btn" href="https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q5_K_M.gguf?download=true">Download GGUF</a></article>
+<article class="card"><div class="top"><span class="variant">Q6_K</span><span class="tag big">High precision</span></div><div class="size">1.27 GB</div><p class="hint">Larger storage and memory footprint</p><a class="btn" href="https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q6_K.gguf?download=true">Download GGUF</a></article>
+<article class="card"><div class="top"><span class="variant">Q8_0</span><span class="tag big">Largest</span></div><div class="size">1.65 GB</div><p class="hint">Largest variant in this release set</p><a class="btn" href="https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q8_0.gguf?download=true">Download GGUF</a></article>
+</div></section>
+<section class="selector"><div><label for="variant">Quick download selector</label><select id="variant"><option value="Q3_K_M">Q3_K_M · 824 MB</option><option value="Q4_K_S" selected>Q4_K_S · 940 MB · Original</option><option value="Q5_K_S">Q5_K_S · 1.10 GB</option><option value="Q5_K_M">Q5_K_M · 1.13 GB</option><option value="Q6_K">Q6_K · 1.27 GB</option><option value="Q8_0">Q8_0 · 1.65 GB</option></select></div><a class="btn" id="download-selected" href="https://huggingface.co/okyanus-11/PebbleLM/resolve/main/pebble1.0.gguf?download=true">Download selected ↓</a></section>
+<div class="notice"><strong>Transparency:</strong> Pebble 1.0 is a distribution name used by the PebbleLM project. The underlying pretrained weights were developed by the Qwen team at Alibaba Cloud. The five additional variants are quantizations of the upstream BF16 checkpoint, not separately trained or fine-tuned models. This page is a free static catalog; it does not run model inference or require hosted compute.</div>
+<div class="info"><article><h3>Run locally</h3><p>Install the PebbleLM application and CPU inference runtime, download a GGUF, then use:</p><p><code>python -m pebble chat-base --model path/to/model.gguf</code></p><a href="https://github.com/okyanus-11/PebbleLM#-get-started">Read the setup guide ↗</a></article><article><h3>Provenance and checksums</h3><p>All five new variants were quantized from Qwen2.5-1.5B-Instruct BF16. Verify files using the published SHA-256 manifest.</p><ul><li><a href="https://huggingface.co/okyanus-11/PebbleLM/blob/main/quantizations/SHA256SUMS.txt">SHA-256 checksums</a></li><li><a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Upstream model card</a></li><li><a href="https://github.com/okyanus-11/PebbleLM/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></li></ul></article></div>
+</main><footer><span>Built and maintained by Okyanus-11 · PebbleLM</span><span>Static showcase · No inference compute required</span></footer></div>
+<script>
+const files={Q3_K_M:"quantizations/pebble1.0-Q3_K_M.gguf",Q4_K_S:"pebble1.0.gguf",Q5_K_S:"quantizations/pebble1.0-Q5_K_S.gguf",Q5_K_M:"quantizations/pebble1.0-Q5_K_M.gguf",Q6_K:"quantizations/pebble1.0-Q6_K.gguf",Q8_0:"quantizations/pebble1.0-Q8_0.gguf"};
+const select=document.getElementById("variant"),button=document.getElementById("download-selected");
+function updateLink(){button.href="https://huggingface.co/okyanus-11/PebbleLM/resolve/main/"+files[select.value]+"?download=true";}
+select.addEventListener("change",updateLink);updateLink();
+</script>
+</body></html>

@@ -21,11 +21,23 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Run test suite
         run: python -m pytest
-      - name: Validate the Hugging Face Space source
+      - name: Validate the static Hugging Face Space
         run: |
-          python -m py_compile spaces/pebblelm-showcase/app.py
-          grep -F "manylinux2014_x86_64" spaces/pebblelm-showcase/requirements.txt
-          ! grep -E "llama-cpp-python[<>=]" spaces/pebblelm-showcase/requirements.txt
+          python - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          readme = Path("spaces/pebblelm-showcase/README.md").read_text(encoding="utf-8")
+          html = Path("spaces/pebblelm-showcase/index.html").read_text(encoding="utf-8")
+          assert readme.startswith("---\\n")
+          assert "sdk: static" in readme
+          assert "app_file: index.html" in readme
+          for name in ["pebble1.0-Q3_K_M.gguf", "pebble1.0.gguf", "pebble1.0-Q5_K_S.gguf", "pebble1.0-Q5_K_M.gguf", "pebble1.0-Q6_K.gguf", "pebble1.0-Q8_0.gguf"]:
+              assert name in html, name
+          class Parser(HTMLParser):
+              pass
+          Parser().feed(html)
+          print("Static Space HTML validated.")
+          PY
       - name: Build source and wheel distributions
         run: |
           python -m pip install build

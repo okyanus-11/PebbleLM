@@ -1,24 +1,34 @@
-# Hugging Face Playground deployment
+# Hugging Face Showcase deployment
 
-The browser demo lives in `spaces/pebblelm-showcase/` and deploys to:
+The showcase is a **Static HTML Space** at:
 
 https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase
 
-## What the demo runs
+## Why the showcase is static
 
-The published `okyanus-11/PebbleLM` model repository contains a Q4_K_S GGUF file. The Space uses the matching upstream `Qwen/Qwen2.5-1.5B-Instruct` Transformers checkpoint in BF16 on ZeroGPU. If the Space is on CPU Basic hardware, the app automatically falls back to float32 CPU inference. This is deliberate: Transformers does not load the published GGUF directly. The app and model card state this distinction so the demo does not misrepresent the artifact.
+The earlier Gradio chat deployment required hosted inference hardware. Hugging Face rejected both ZeroGPU and CPU Basic hardware changes for this account with HTTP 402 billing responses. This project now uses the Static Spaces SDK.
 
-## One-time deployment setup
+Static Spaces serve HTML without running compute and are free to host. The page is a download catalog, not an online inference service. Visitors select one of six GGUF variants and download the corresponding file directly from the public model repository.
 
-1. Create a Hugging Face access token with write access to the `PebbleLM-Showcase` Space. Do not put the token in source code or commit it.
-2. In GitHub, open **okyanus-11/PebbleLM → Settings → Secrets and variables → Actions**.
-3. Create a repository secret named `HF_TOKEN` and paste the token value there.
-4. Open **Actions → Deploy PebbleLM Playground to Hugging Face → Run workflow**.
+Official documentation: https://huggingface.co/docs/hub/spaces-sdks-static
 
-After setup, pushes to `main` that change files under `spaces/pebblelm-showcase/` automatically redeploy the Space. If `HF_TOKEN` is absent, the workflow exits successfully with a warning and skips deployment.
+## Files
 
-## Hosting requirements
+- `spaces/pebblelm-showcase/README.md`: Space metadata; `sdk: static`, `app_file: index.html`.
+- `spaces/pebblelm-showcase/index.html`: responsive catalog and six-variant download selector.
+- The old Gradio source files may remain in the repository for reference, but they are not used by the static Space.
 
-The workflow attempts to select Hugging Face ZeroGPU (`zero-a10g`). Free personal accounts can host up to two ZeroGPU Spaces when the account is in good standing, has a verified email, and is more than 30 days old. ZeroGPU hosting is Gradio-only. See the [official ZeroGPU documentation](https://huggingface.co/docs/hub/spaces-zerogpu).
+## Deployment
 
-The model loads at Space startup. Generation runs on the allocated GPU when ZeroGPU is enabled, or on CPU if the Space is configured for CPU Basic. Visitors use their own ZeroGPU daily quota. The Space does not need a private model token because the upstream Qwen model is public.
+A GitHub Actions workflow deploys the Space when files under `spaces/pebblelm-showcase/` change.
+
+1. Store a Hugging Face write token as the GitHub Actions repository secret `HF_TOKEN`.
+2. Push a change to the Space source directory on `main`.
+3. Check **Actions → Deploy PebbleLM Playground to Hugging Face**.
+4. Open the Space and verify that the static catalog loads and each download link points to the expected model file.
+
+No hardware tier is assigned, no model is loaded at startup, and no runtime secrets are required by the static page.
+
+## Model provenance
+
+The six GGUF files are quantizations of the same Qwen2.5-1.5B-Instruct weights. The five additional quantizations were generated from the upstream BF16 checkpoint. They are not separately trained or fine-tuned PebbleLM models. See `huggingface/README.md` and `THIRD_PARTY_NOTICES.md`.

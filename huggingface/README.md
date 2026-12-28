@@ -117,9 +117,7 @@ A larger context generally requires more memory. Actual RAM use depends on the o
 
 ## Project showcase
 
-The [PebbleLM Quantization Playground](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) lets visitors select and chat with Q3_K_M, Q4_K_S, Q5_K_S, Q5_K_M, Q6_K, and Q8_0. It downloads the selected GGUF on first use and runs CPU inference with `llama-cpp-python`. Only one model variant is held in memory at a time.
-
-The Space uses the same upstream Qwen2.5-1.5B-Instruct model weights distributed by this repository. Quantization variants change the storage/precision trade-off; they are not separate fine-tuned models.
+The [PebbleLM Quantization Library](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) is a free static catalog and download selector for all six published GGUF variants: Q3_K_M, Q4_K_S, Q5_K_S, Q5_K_M, Q6_K, and Q8_0. It links directly to the files in this model repository. **It does not run inference in the browser or host a chat service.** Download a GGUF and run it locally using the PebbleLM application.
 
 ## Evaluation
 
