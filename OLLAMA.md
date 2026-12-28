@@ -6,7 +6,7 @@ Run the Hugging Face GGUF repository directly:
 ollama run hf.co/okyanus-11/PebbleLM
 ```
 
-The direct Hub manifest is intentionally kept lean: it contains the GGUF without root-level license, system, template, or params layers. The full Apache-2.0 license remains available at [licenses/LICENSE-Apache-2.0.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/licenses/LICENSE-Apache-2.0.txt), and the Hugging Face model card still declares `apache-2.0`. A bare `hf.co` import uses the chat template embedded in the GGUF and Ollama's defaults; it does not automatically apply Pebble's custom system prompt or sampling settings. The profile files remain public under `ollama-config/`. See the [Hugging Face Ollama integration guide](https://huggingface.co/docs/hub/ollama).
+The direct Hub manifest includes the root-level `system` prompt so Ollama uses Pebble's identity. The custom `template` and `params` files stay under `ollama-config/` and are used by the local helper. The Apache-2.0 license remains available at [licenses/LICENSE-Apache-2.0.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/licenses/LICENSE-Apache-2.0.txt), while the model card declares `apache-2.0`. The root license, template, and params layers are intentionally omitted to keep the direct import lean. See the [Hugging Face Ollama integration guide](https://huggingface.co/docs/hub/ollama).
 
 ## What this package actually contains
 
