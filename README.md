@@ -128,7 +128,7 @@ ollama run hf.co/okyanus-11/PebbleLM:Q6_K
 ollama run hf.co/okyanus-11/PebbleLM:Q8_0
 ```
 
-The Hugging Face repository publishes Pebble's `system` prompt at the root so direct `hf.co` imports receive the correct identity. The custom `template` and `params` files remain under `ollama-config/`, and the Apache license stays under `licenses/`, outside the direct-import manifest's root layers. The local helper additionally applies Pebble's full template and sampling settings.
+The Hugging Face repository keeps Pebble's `system`, `template`, and `params` files under `ollama-config/` so they do not become extra layers in the direct Hub manifest. A bare `hf.co` import uses the GGUF's built-in chat template and Ollama defaults. Use `python scripts/create_ollama_profile.py --all` to create all six local Pebble profiles with the correct system prompt and sampling settings.
 
 **Ollama download issue:** Some Ollama builds can report `http: no Location header in response` after the main model blob reaches 100%. This matches an upstream Ollama registry-download bug tracked in [ollama/ollama#20912](https://github.com/ollama/ollama/issues/20912), with a proposed fix in [ollama/ollama#20939](https://github.com/ollama/ollama/pull/20939). The error is in Ollama's handling of a direct HTTP 200 response, not proof that the Pebble file is corrupt.
 
@@ -136,11 +136,11 @@ For a reliable local import on an affected build, run the helper from the reposi
 
 ```bash
 python -m pip install -U huggingface_hub
-python scripts/create_ollama_profile.py Q3_K_M
-ollama run pebble-q3
+python scripts/create_ollama_profile.py --all
+ollama run pebble-q8
 ```
 
-The helper supports all six variants, downloads the chosen GGUF, verifies its SHA-256 against the release manifest, and creates a local Ollama profile. Change the argument to `Q4_K_S`, `Q5_K_S`, `Q5_K_M`, `Q6_K`, or `Q8_0` to create the corresponding model. See [the quantization manifest](quantizations/README.md).
+The helper supports all six variants. With `--all`, it reuses verified Ollama cache blobs when available, downloads missing GGUFs through Hugging Face Hub, verifies every SHA-256 against the release manifest, and creates all six local Ollama profiles. See [the quantization manifest](quantizations/README.md) and [Ollama instructions](OLLAMA.md).
 
 ### 4. Start chatting
 
