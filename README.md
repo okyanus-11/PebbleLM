@@ -80,6 +80,41 @@ This downloads the default quantized chat weights once. The resulting local file
 models/pebble1.0.gguf
 ```
 
+### Select another GGUF quantization
+
+PebbleLM now publishes six interchangeable quantizations of the same Qwen2.5-1.5B-Instruct weights:
+
+| Variant | File | Relative size |
+|---|---|---|
+| Q3_K_M | `quantizations/pebble1.0-Q3_K_M.gguf` | Smaller than Q4_K_S |
+| Q4_K_S | `pebble1.0.gguf` | Existing default |
+| Q5_K_S | `quantizations/pebble1.0-Q5_K_S.gguf` | Larger than Q4_K_S |
+| Q5_K_M | `quantizations/pebble1.0-Q5_K_M.gguf` | Larger than Q4_K_S |
+| Q6_K | `quantizations/pebble1.0-Q6_K.gguf` | Larger than Q4_K_S |
+| Q8_0 | `quantizations/pebble1.0-Q8_0.gguf` | Larger than Q4_K_S |
+
+Download a specific variant without installing the Hugging Face CLI. For example, to download Q6_K:
+
+```bash
+python - <<'PY'
+from huggingface_hub import hf_hub_download
+path = hf_hub_download(
+    repo_id="okyanus-11/PebbleLM",
+    filename="quantizations/pebble1.0-Q6_K.gguf",
+    local_dir="models",
+)
+print(path)
+PY
+```
+
+Then pass the downloaded path to the local chat command:
+
+```bash
+python -m pebble chat-base --model models/quantizations/pebble1.0-Q6_K.gguf
+```
+
+The five new files are quantizations of the upstream BF16 checkpoint, not separately trained or fine-tuned PebbleLM models. See the [model card](huggingface/README.md) and [quantization manifest](quantizations/README.md).
+
 ### 4. Start chatting
 
 ```bash

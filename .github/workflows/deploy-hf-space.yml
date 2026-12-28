@@ -30,6 +30,14 @@ jobs:
       - name: Install Hugging Face CLI
         run: python -m pip install --upgrade huggingface_hub
 
+      - name: Preflight Space app and CPU wheel
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --only-binary=:all: -r spaces/pebblelm-showcase/requirements.txt
+          python -m pip install "gradio==6.34.0" "huggingface-hub>=1.16,<3"
+          python -m py_compile spaces/pebblelm-showcase/app.py
+          python -c "import gradio, huggingface_hub; from llama_cpp import Llama; print('Space dependencies import successfully')"
+
       - name: Deploy Space and capture build diagnostics
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}

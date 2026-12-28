@@ -41,6 +41,34 @@ Pebble 1.0 is the model package used by the PebbleLM application. It is a rename
 
 The file was renamed for the PebbleLM application. Renaming does not change the upstream model's authorship, provenance, or license. Alibaba Cloud / the Qwen team created the underlying Qwen model; Okyanus-11 created and maintains the PebbleLM application and its project-specific code.
 
+## Available GGUF quantizations
+
+The model repository provides six interchangeable GGUF files for the same Qwen2.5-1.5B-Instruct weights:
+
+| Quantization | File | Relative size |
+|---|---|---|
+| Q3_K_M | [quantizations/pebble1.0-Q3_K_M.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q3_K_M.gguf) | Smaller than Q4_K_S |
+| Q4_K_S | [pebble1.0.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/pebble1.0.gguf) | Existing default |
+| Q5_K_S | [quantizations/pebble1.0-Q5_K_S.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q5_K_S.gguf) | Larger than Q4_K_S |
+| Q5_K_M | [quantizations/pebble1.0-Q5_K_M.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q5_K_M.gguf) | Larger than Q4_K_S |
+| Q6_K | [quantizations/pebble1.0-Q6_K.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q6_K.gguf) | Larger than Q4_K_S |
+| Q8_0 | [quantizations/pebble1.0-Q8_0.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q8_0.gguf) | Larger than Q4_K_S |
+
+The five additional variants were quantized from the upstream Qwen2.5-1.5B-Instruct BF16 checkpoint. They are storage/precision alternatives of the same upstream weights, not separately trained or fine-tuned PebbleLM models. SHA-256 checksums are in [quantizations/SHA256SUMS.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/quantizations/SHA256SUMS.txt).
+
+Download a variant using Python, without the Hugging Face CLI:
+
+```python
+from huggingface_hub import hf_hub_download
+
+path = hf_hub_download(
+    repo_id="okyanus-11/PebbleLM",
+    filename="quantizations/pebble1.0-Q6_K.gguf",
+    local_dir="models",
+)
+print(path)
+```
+
 ## Download and run
 
 The simplest supported path is to use the PebbleLM application repository and download this exact file from the Hub.
@@ -89,7 +117,9 @@ A larger context generally requires more memory. Actual RAM use depends on the o
 
 ## Project showcase
 
-The [PebbleLM Showcase](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) is a static introduction with installation instructions and project links. It does not run inference in the browser. An interactive Gradio demo implementation is available in the source repository, but hosting a Gradio Space on CPU Basic requires a Hugging Face Pro subscription.
+The [PebbleLM Quantization Playground](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) lets visitors select and chat with Q3_K_M, Q4_K_S, Q5_K_S, Q5_K_M, Q6_K, and Q8_0. It downloads the selected GGUF on first use and runs CPU inference with `llama-cpp-python`. Only one model variant is held in memory at a time.
+
+The Space uses the same upstream Qwen2.5-1.5B-Instruct model weights distributed by this repository. Quantization variants change the storage/precision trade-off; they are not separate fine-tuned models.
 
 ## Evaluation
 

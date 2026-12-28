@@ -1,0 +1,2 @@
+# Keep GGUF model files in Git LFS, not ordinary Git blobs.
+quantizations/*.gguf filter=lfs diff=lfs merge=lfs -text

@@ -1,5 +1,5 @@
 ---
-title: PebbleLM Playground
+title: PebbleLM Quantization Playground
 emoji: 🪨
 colorFrom: blue
 colorTo: purple
@@ -7,25 +7,25 @@ sdk: gradio
 sdk_version: 6.34.0
 python_version: "3.12"
 app_file: app.py
-short_description: Chat with Pebble 1.0 in your browser
+short_description: Compare six PebbleLM GGUF quantizations in your browser
 startup_duration_timeout: 1h
 pinned: true
 ---
 
-# PebbleLM Playground
+# PebbleLM Quantization Playground
 
-Try **Pebble** directly in your browser.
+Select and chat with six GGUF variants of the same Qwen2.5-1.5B-Instruct checkpoint: **Q3_K_M, Q4_K_S, Q5_K_S, Q5_K_M, Q6_K, and Q8_0**.
 
-This Space is designed for Hugging Face ZeroGPU. If the Space is running on regular CPU Basic hardware instead, the app automatically falls back to float32 CPU inference.
+The selected model is downloaded from [okyanus-11/PebbleLM](https://huggingface.co/okyanus-11/PebbleLM) on first use. Only one GGUF is loaded in memory at a time. Inference runs on CPU; larger quantizations generally require more memory.
 
-## Important model distinction
+## Build and runtime design
 
-The [okyanus-11/PebbleLM model repository](https://huggingface.co/okyanus-11/PebbleLM) publishes a Q4_K_S **GGUF** file. This Space loads the matching upstream [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) Transformers checkpoint in BF16 on ZeroGPU, or float32 on CPU Basic, because the Transformers loader does not load the published GGUF directly. The upstream weights are the same model and checkpoint source, but outputs can differ from the quantized GGUF build.
+- Uses the pinned upstream `llama-cpp-python 0.3.38` manylinux CPU wheel. The Space does not compile llama.cpp from source during its build.
+- Uses Gradio 6.34.0 supplied by the Space SDK version.
+- Does not load the model during Space startup; the model is loaded only after the first message.
+- Does not call the Hub repository listing API during startup, so a transient metadata API issue cannot prevent the UI from starting.
+- Downloads only the selected GGUF when a visitor first uses that quantization.
 
-Pebble 1.0 was not trained from scratch or fine-tuned by Okyanus-11. The Pebble identity and system instructions are part of this demo.
+## Provenance
 
-- Model repository: [okyanus-11/PebbleLM](https://huggingface.co/okyanus-11/PebbleLM)
-- Source code: [okyanus-11/PebbleLM on GitHub](https://github.com/okyanus-11/PebbleLM)
-- Upstream model: [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
-
-The model is compact and can make mistakes. Do not rely on its answers for high-impact decisions.
+Pebble 1.0 is a project distribution name for Qwen2.5-1.5B-Instruct. The upstream weights were developed by the Qwen team at Alibaba Cloud. Okyanus-11 maintains the PebbleLM application and tooling; it did not train these model weights from scratch or fine-tune them. See the [model card](https://huggingface.co/okyanus-11/PebbleLM) and [source repository](https://github.com/okyanus-11/PebbleLM) for attribution and license details.

@@ -1,4 +1,2 @@
-# Gradio 6.34 requires huggingface-hub>=1.16; Transformers 4.x requires <1.0.
-# Keep the Space on Transformers 5 to satisfy both dependency trees.
-huggingface-hub>=1.16,<3
-transformers==5.27.1
+# Install a prebuilt upstream manylinux CPU wheel. Never compile llama.cpp in the Space.
+llama-cpp-python @ https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.38/llama_cpp_python-0.3.38-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
