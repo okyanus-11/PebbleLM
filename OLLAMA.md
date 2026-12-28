@@ -6,7 +6,7 @@ Run the Hugging Face GGUF repository directly:
 ollama run hf.co/okyanus-11/PebbleLM
 ```
 
-The direct Hub manifest includes the root-level `system` prompt so Ollama uses Pebble's identity. The custom `template` and `params` files stay under `ollama-config/` and are used by the local helper. The Apache-2.0 license remains available at [licenses/LICENSE-Apache-2.0.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/licenses/LICENSE-Apache-2.0.txt), while the model card declares `apache-2.0`. The root license, template, and params layers are intentionally omitted to keep the direct import lean. See the [Hugging Face Ollama integration guide](https://huggingface.co/docs/hub/ollama).
+All custom Ollama files (`system`, `template`, and `params`) remain under `ollama-config/`; the root-level copies are removed because they become extra download layers that trigger the known `no Location header` bug in affected Ollama releases. The Apache-2.0 license remains available at [licenses/LICENSE-Apache-2.0.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/licenses/LICENSE-Apache-2.0.txt), while the model card declares `apache-2.0`. A bare `hf.co` import uses the GGUF-embedded chat template and Ollama defaults, without the Pebble system prompt. To run Pebble with the correct identity and sampling settings, create local profiles as shown below. See the [Hugging Face Ollama integration guide](https://huggingface.co/docs/hub/ollama).
 
 ## What this package actually contains
 
@@ -19,17 +19,28 @@ The direct Hub manifest includes the root-level `system` prompt so Ollama uses P
 
 The exact underlying Qwen training corpus and dataset list are not specified in PebbleLM's release documentation. Do not infer them from the model's name or architecture.
 
-## Full Pebble profile
+## Full Pebble profiles (all six variants)
 
-For Pebble's identity prompt and configured parameters, use the local helper. It downloads the selected GGUF through Hugging Face Hub, verifies its SHA-256 against the published manifest, and creates a local Ollama model:
+Clone or update the source repository, install the Hub client, and create every local Ollama profile:
 
 ```bash
 python -m pip install -U huggingface_hub
-python scripts/create_ollama_profile.py Q8_0
-ollama run pebble-q8
+python scripts/create_ollama_profile.py --all
 ```
 
-Change `Q8_0` to `Q3_K_M`, `Q4_K_S`, `Q5_K_S`, `Q5_K_M`, or `Q6_K` for another quantization.
+The helper reuses already-downloaded GGUF blobs in Ollama's cache, downloads missing variants through Hugging Face Hub, verifies every file against the published SHA-256 manifest, and creates:
+
+- `pebble-q3` (Q3_K_M)
+- `pebble-q4` (Q4_K_S)
+- `pebble-q5-ks` (Q5_K_S)
+- `pebble-q5-km` (Q5_K_M)
+- `pebble-q6` (Q6_K)
+- `pebble-q8` (Q8_0)
+
+Run any one with `ollama run pebble-q8`, replacing the name with the desired variant. Each local profile supplies Pebble's system prompt and 4096-token context setting.
+
+To create only one profile, pass its quantization instead of `--all`, for example `python scripts/create_ollama_profile.py Q8_0`.
+
 
 ## Why the Hub files are arranged this way
 
