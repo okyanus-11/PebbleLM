@@ -43,18 +43,18 @@ The file was renamed for the PebbleLM application. Renaming does not change the 
 
 ## Available GGUF quantizations
 
-The model repository provides six interchangeable GGUF files for the same Qwen2.5-1.5B-Instruct weights:
+The model repository provides six interchangeable GGUF files for the same Qwen2.5-1.5B-Instruct weights. Each file is also mirrored in GitHub LFS.
 
-| Quantization | File | Relative size |
-|---|---|---|
-| Q3_K_M | [quantizations/pebble1.0-Q3_K_M.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q3_K_M.gguf) | Smaller than Q4_K_S |
-| Q4_K_S | [pebble1.0.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/pebble1.0.gguf) | Existing default |
-| Q5_K_S | [quantizations/pebble1.0-Q5_K_S.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q5_K_S.gguf) | Larger than Q4_K_S |
-| Q5_K_M | [quantizations/pebble1.0-Q5_K_M.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q5_K_M.gguf) | Larger than Q4_K_S |
-| Q6_K | [quantizations/pebble1.0-Q6_K.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q6_K.gguf) | Larger than Q4_K_S |
-| Q8_0 | [quantizations/pebble1.0-Q8_0.gguf](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q8_0.gguf) | Larger than Q4_K_S |
+| Quantization | Hugging Face file | GitHub LFS mirror | Relative size |
+|---|---|---|---|
+| Q3_K_M | [GGUF](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q3_K_M.gguf) | [GGUF](https://github.com/okyanus-11/PebbleLM/blob/main/quantizations/pebble1.0-Q3_K_M.gguf) | Smaller than Q4_K_S |
+| Q4_K_S | [GGUF](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/pebble1.0.gguf) | [GGUF](https://github.com/okyanus-11/PebbleLM/blob/main/pebble1.0.gguf) | Existing default |
+| Q5_K_S | [GGUF](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q5_K_S.gguf) | [GGUF](https://github.com/okyanus-11/PebbleLM/blob/main/quantizations/pebble1.0-Q5_K_S.gguf) | Larger than Q4_K_S |
+| Q5_K_M | [GGUF](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q5_K_M.gguf) | [GGUF](https://github.com/okyanus-11/PebbleLM/blob/main/quantizations/pebble1.0-Q5_K_M.gguf) | Larger than Q4_K_S |
+| Q6_K | [GGUF](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q6_K.gguf) | [GGUF](https://github.com/okyanus-11/PebbleLM/blob/main/quantizations/pebble1.0-Q6_K.gguf) | Larger than Q4_K_S |
+| Q8_0 | [GGUF](https://huggingface.co/okyanus-11/PebbleLM/resolve/main/quantizations/pebble1.0-Q8_0.gguf) | [GGUF](https://github.com/okyanus-11/PebbleLM/blob/main/quantizations/pebble1.0-Q8_0.gguf) | Larger than Q4_K_S |
 
-The five additional variants were quantized from the upstream Qwen2.5-1.5B-Instruct BF16 checkpoint. They are storage/precision alternatives of the same upstream weights, not separately trained or fine-tuned PebbleLM models. SHA-256 checksums are in [quantizations/SHA256SUMS.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/quantizations/SHA256SUMS.txt).
+The five additional variants were quantized from the upstream Qwen2.5-1.5B-Instruct BF16 checkpoint. They are storage/precision alternatives of the same upstream weights, not separately trained or fine-tuned PebbleLM models. SHA-256 checksums for all six files are published in [quantizations/SHA256SUMS.txt](https://huggingface.co/okyanus-11/PebbleLM/blob/main/quantizations/SHA256SUMS.txt).
 
 ## Pebble identity and Ollama
 
