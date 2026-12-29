@@ -1,25 +1,97 @@
 <div align="center">
 
+<img src="https://img.shields.io/badge/PEBBLELM-1.0.0-8B9CF6?style=for-the-badge&labelColor=171923" alt="PebbleLM 1.0.0">
+
 # 🪨 PebbleLM
 
-### A small, local-first language-model laboratory.
+### A local-first AI assistant and experimental language-model lab.
 
-**Your assistant. Your data. Your machine.**
+**Private by design. CPU-friendly. Built to be explored.**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-7c9cff?style=for-the-badge)](https://github.com/okyanus-11/PebbleLM/releases)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge)](LICENSE)
-[![Mode](https://img.shields.io/badge/inference-100%25%20local-222222?style=for-the-badge)](#-offline-assistant)
+<p>
+  <a href="https://huggingface.co/okyanus-11/PebbleLM"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-4%2C140%2B%20downloads-yellow?style=for-the-badge" alt="4,140+ Hugging Face downloads"></a>
+  <a href="https://github.com/okyanus-11/PebbleLM/stargazers"><img src="https://img.shields.io/github/stars/okyanus-11/PebbleLM?style=for-the-badge&logo=github&label=GitHub%20stars&color=242938" alt="GitHub stars"></a>
+  <a href="https://github.com/okyanus-11/PebbleLM/releases"><img src="https://img.shields.io/github/v/release/okyanus-11/PebbleLM?style=for-the-badge&label=release&color=8B9CF6" alt="Latest release"></a>
+  <a href="https://github.com/okyanus-11/PebbleLM/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="MIT license"></a>
+</p>
 
-[**Get started**](#-get-started) · [**Features**](#-what-pebble-can-do) · [**Model lab**](#-the-model-lab) · [**Commands**](#-command-reference)
+<p>
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-what-pebble-can-do">Features</a> ·
+  <a href="#-available-gguf-quantizations">Quantizations</a> ·
+  <a href="#-benchmarks">Benchmarks</a> ·
+  <a href="#-architecture">Architecture</a>
+</p>
 
-[Hugging Face model](https://huggingface.co/okyanus-11/PebbleLM) · [Quantization library](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) · [Evaluation prompts](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval) · [Playground deployment guide](docs/HUGGING_FACE_PLAYGROUND.md)
-
-<br>
-
-> PebbleLM is an offline assistant and an experimental machine-learning toolkit, built and maintained by **[Okyanus-11](https://github.com/okyanus-11)**.
+[🤗 Model on Hugging Face](https://huggingface.co/okyanus-11/PebbleLM) ·
+[🧪 Quantization showcase](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) ·
+[📊 Evaluation dataset](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval)
 
 </div>
+
+---
+
+> **4,140+ Hugging Face downloads.** Thank you to everyone who has tried PebbleLM, tested a quantization, opened an issue, or helped the project improve. 🪨
+
+## ✨ At a glance
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 💬 Local assistant
+Chat with Pebble on your own machine. Once the model is downloaded, inference works offline.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔒 Local knowledge
+Optional memory and document retrieval backed by a local SQLite database.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ⚙️ Six GGUF variants
+Choose from Q3_K_M through Q8_0 to balance disk use and quantization precision.
+
+</td>
+<td width="50%" valign="top">
+
+### 🧪 Model laboratory
+Explore corpus preparation, a NumPy Transformer, training experiments, evaluation, and benchmarks.
+
+</td>
+</tr>
+</table>
+
+## 🚀 Quick start
+
+```bash
+git clone https://github.com/okyanus-11/PebbleLM.git
+cd PebbleLM
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[runtime]"
+python -m pebble download-base
+python -m pebble chat-base
+```
+
+<sub>Windows users: create the environment with <code>python -m venv .venv</code> and activate it with <code>.\\.venv\\Scripts\\Activate.ps1</code>.</sub>
+
+**Requirements:** Python 3.10+, Windows/Linux/macOS, internet for the initial model download, and roughly 1 GB of free disk space for the default model.
+
+## 🧭 Explore the project
+
+| Want to… | Go here |
+|---|---|
+| Install and run Pebble | [Get started](#-get-started) |
+| Compare model variants | [GGUF quantizations](#-available-gguf-quantizations) |
+| Use Pebble's local memory | [Offline assistant](#-offline-assistant) |
+| Train or experiment | [Model lab](#-the-model-lab) |
+| Reproduce evaluation | [Benchmarks](#-benchmarks) |
+| Understand the model's origin | [Ownership & transparency](#-model-ownership--transparency) |
 
 ---
 
