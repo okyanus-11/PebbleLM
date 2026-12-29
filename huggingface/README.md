@@ -15,13 +15,34 @@ tags:
   - small-language-model
 ---
 
-# PebbleLM — Pebble 1.0
+<div align="center">
 
-**A CPU-friendly, local chat configuration distributed by Okyanus-11.**
+# 🪨 PebbleLM
 
-Pebble 1.0 is the model package used by the PebbleLM application. It is a renamed copy of a third-party quantized checkpoint; it is **not a model trained from scratch by PebbleLM** and it is **not a fine-tune created by this project**.
+### Pebble 1.0 · A compact, CPU-friendly local chat model package
 
-[**Project showcase**](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) · [**Source code**](https://github.com/okyanus-11/PebbleLM) · [**Evaluation prompts**](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval)
+<p>
+  <a href="https://img.shields.io/badge/Hugging%20Face-4%2C140%2B%20downloads-yellow?style=for-the-badge"><img src="https://img.shields.io/badge/Hugging%20Face-4%2C140%2B%20downloads-yellow?style=for-the-badge" alt="4,140+ downloads"></a>
+  <a href="https://github.com/okyanus-11/PebbleLM"><img src="https://img.shields.io/badge/Project-GitHub-242938?style=for-the-badge&logo=github" alt="GitHub repository"></a>
+  <a href="https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase"><img src="https://img.shields.io/badge/Explore-Quantizations-8B9CF6?style=for-the-badge" alt="Quantization showcase"></a>
+</p>
+
+**Local-first · Six GGUF variants · Offline inference after download**
+
+</div>
+
+> **Thanks for 4,140+ downloads!** PebbleLM is maintained by **[Okyanus-11](https://github.com/okyanus-11)**. This repository distributes a convenient local model package and quantization options.
+
+<details>
+<summary><strong>Important model provenance note</strong></summary>
+
+Pebble 1.0 is a renamed copy of a third-party quantized checkpoint. It is **not a model trained from scratch by PebbleLM**, and it is **not a fine-tune created by this project**. The underlying weights remain Qwen2.5-1.5B-Instruct.
+
+</details>
+
+[**Get the source code**](https://github.com/okyanus-11/PebbleLM) · [**Project showcase**](https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase) · [**Evaluation prompts**](https://huggingface.co/datasets/okyanus-11/PebbleLM-Eval)
+
+---
 
 ## Model provenance
 
