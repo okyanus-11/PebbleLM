@@ -9,7 +9,7 @@
 **Private by design. CPU-friendly. Built to be explored.**
 
 <p>
-  <a href="https://huggingface.co/okyanus-11/PebbleLM"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-4%2C140%2B%20downloads-yellow?style=for-the-badge" alt="4,140+ Hugging Face downloads"></a>
+  <a href="https://huggingface.co/okyanus-11/PebbleLM"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2Fokyanus-11%2FPebbleLM&query=downloads&label=Hugging%20Face%20downloads&color=yellow&style=for-the-badge" alt="4,140+ Hugging Face downloads"></a>
   <a href="https://github.com/okyanus-11/PebbleLM/stargazers"><img src="https://img.shields.io/github/stars/okyanus-11/PebbleLM?style=for-the-badge&logo=github&label=GitHub%20stars&color=242938" alt="GitHub stars"></a>
   <a href="https://github.com/okyanus-11/PebbleLM/releases"><img src="https://img.shields.io/github/v/release/okyanus-11/PebbleLM?style=for-the-badge&label=release&color=8B9CF6" alt="Latest release"></a>
   <a href="https://github.com/okyanus-11/PebbleLM/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="MIT license"></a>
