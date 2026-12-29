@@ -22,7 +22,7 @@ tags:
 ### Pebble 1.0 · A compact, CPU-friendly local chat model package
 
 <p>
-  <a href="https://img.shields.io/badge/Hugging%20Face-4%2C140%2B%20downloads-yellow?style=for-the-badge"><img src="https://img.shields.io/badge/Hugging%20Face-4%2C140%2B%20downloads-yellow?style=for-the-badge" alt="4,140+ downloads"></a>
+  <a href="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2Fokyanus-11%2FPebbleLM&query=downloads&label=Hugging%20Face%20downloads&color=yellow&style=for-the-badge"><img src="https://img.shields.io/badge/Hugging%20Face-4%2C140%2B%20downloads-yellow?style=for-the-badge" alt="4,140+ downloads"></a>
   <a href="https://github.com/okyanus-11/PebbleLM"><img src="https://img.shields.io/badge/Project-GitHub-242938?style=for-the-badge&logo=github" alt="GitHub repository"></a>
   <a href="https://huggingface.co/spaces/okyanus-11/PebbleLM-Showcase"><img src="https://img.shields.io/badge/Explore-Quantizations-8B9CF6?style=for-the-badge" alt="Quantization showcase"></a>
 </p>
