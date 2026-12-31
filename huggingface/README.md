@@ -107,6 +107,22 @@ ollama run pebble-q3
 
 The helper supports all six published variants. It downloads the selected file, checks its SHA-256 against the release manifest, and creates a local Ollama profile with Pebble's runtime system prompt. Change the argument to `Q4_K_S`, `Q5_K_S`, `Q5_K_M`, `Q6_K`, or `Q8_0` for the other variants.
 
+#### Manual local GGUF import
+
+If the direct Hugging Face pull still fails, use a GGUF file that is already downloaded locally. Create an Ollama Modelfile that points directly to it:
+
+```bash
+cat > Modelfile <<'EOF'
+FROM /absolute/path/to/model.gguf
+EOF
+
+ollama create my-local-model -f Modelfile
+ollama run my-local-model
+```
+
+Replace the example path with the actual GGUF path and choose a local model name. This bypasses Ollama's remote Hugging Face download/redirect path; it does not repair the remote downloader itself. Keep the original GGUF file in place while using the local Ollama model.
+
+
 
 ## Project showcase
 
