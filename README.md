@@ -214,6 +214,22 @@ ollama run pebble-q8
 
 The helper supports all six variants. With `--all`, it reuses verified Ollama cache blobs when available, downloads missing GGUFs through Hugging Face Hub, verifies every SHA-256 against the release manifest, and creates all six local Ollama profiles. See [the quantization manifest](quantizations/README.md) and [Ollama instructions](OLLAMA.md).
 
+#### Manual local GGUF import
+
+If the direct Hugging Face pull still fails, use a GGUF file that is already downloaded locally. Create an Ollama Modelfile that points directly to it:
+
+```bash
+cat > Modelfile <<'EOF'
+FROM /absolute/path/to/model.gguf
+EOF
+
+ollama create my-local-model -f Modelfile
+ollama run my-local-model
+```
+
+Replace the example path with the actual GGUF path and choose a local model name. This bypasses Ollama's remote Hugging Face download/redirect path; it does not repair the remote downloader itself. Keep the original GGUF file in place while using the local Ollama model.
+
+
 ### 4. Start chatting
 
 ```bash
