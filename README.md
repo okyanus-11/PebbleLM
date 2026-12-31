@@ -31,7 +31,7 @@
 
 ---
 
-> **4,140+ Hugging Face downloads.** Thank you to everyone who has tried PebbleLM, tested a quantization, opened an issue, or helped the project improve. 🪨
+> **6500+ Hugging Face downloads.** Thank you to everyone who has tried PebbleLM, tested a quantization, opened an issue, or helped the project improve. 🪨
 
 ## ✨ At a glance
 
